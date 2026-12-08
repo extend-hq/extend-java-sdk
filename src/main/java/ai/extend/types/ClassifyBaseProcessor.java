@@ -13,6 +13,9 @@ public final class ClassifyBaseProcessor {
     public static final ClassifyBaseProcessor CLASSIFICATION_PERFORMANCE =
             new ClassifyBaseProcessor(Value.CLASSIFICATION_PERFORMANCE, "classification_performance");
 
+    public static final ClassifyBaseProcessor CLASSIFICATION_INSTANT =
+            new ClassifyBaseProcessor(Value.CLASSIFICATION_INSTANT, "classification_instant");
+
     public static final ClassifyBaseProcessor CLASSIFICATION_LIGHT =
             new ClassifyBaseProcessor(Value.CLASSIFICATION_LIGHT, "classification_light");
 
@@ -53,6 +56,8 @@ public final class ClassifyBaseProcessor {
                 return visitor.visitClassificationStandard();
             case CLASSIFICATION_PERFORMANCE:
                 return visitor.visitClassificationPerformance();
+            case CLASSIFICATION_INSTANT:
+                return visitor.visitClassificationInstant();
             case CLASSIFICATION_LIGHT:
                 return visitor.visitClassificationLight();
             case UNKNOWN:
@@ -68,6 +73,8 @@ public final class ClassifyBaseProcessor {
                 return CLASSIFICATION_STANDARD;
             case "classification_performance":
                 return CLASSIFICATION_PERFORMANCE;
+            case "classification_instant":
+                return CLASSIFICATION_INSTANT;
             case "classification_light":
                 return CLASSIFICATION_LIGHT;
             default:
@@ -76,6 +83,8 @@ public final class ClassifyBaseProcessor {
     }
 
     public enum Value {
+        CLASSIFICATION_INSTANT,
+
         CLASSIFICATION_STANDARD,
 
         CLASSIFICATION_PERFORMANCE,
@@ -86,6 +95,8 @@ public final class ClassifyBaseProcessor {
     }
 
     public interface Visitor<T> {
+        T visitClassificationInstant();
+
         T visitClassificationStandard();
 
         T visitClassificationPerformance();

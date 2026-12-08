@@ -7,8 +7,14 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class LegacyClassificationConfigBaseProcessor {
+    public static final LegacyClassificationConfigBaseProcessor CLASSIFICATION_STANDARD =
+            new LegacyClassificationConfigBaseProcessor(Value.CLASSIFICATION_STANDARD, "classification_standard");
+
     public static final LegacyClassificationConfigBaseProcessor CLASSIFICATION_PERFORMANCE =
             new LegacyClassificationConfigBaseProcessor(Value.CLASSIFICATION_PERFORMANCE, "classification_performance");
+
+    public static final LegacyClassificationConfigBaseProcessor CLASSIFICATION_INSTANT =
+            new LegacyClassificationConfigBaseProcessor(Value.CLASSIFICATION_INSTANT, "classification_instant");
 
     public static final LegacyClassificationConfigBaseProcessor CLASSIFICATION_LIGHT =
             new LegacyClassificationConfigBaseProcessor(Value.CLASSIFICATION_LIGHT, "classification_light");
@@ -46,8 +52,12 @@ public final class LegacyClassificationConfigBaseProcessor {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
+            case CLASSIFICATION_STANDARD:
+                return visitor.visitClassificationStandard();
             case CLASSIFICATION_PERFORMANCE:
                 return visitor.visitClassificationPerformance();
+            case CLASSIFICATION_INSTANT:
+                return visitor.visitClassificationInstant();
             case CLASSIFICATION_LIGHT:
                 return visitor.visitClassificationLight();
             case UNKNOWN:
@@ -59,8 +69,12 @@ public final class LegacyClassificationConfigBaseProcessor {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static LegacyClassificationConfigBaseProcessor valueOf(String value) {
         switch (value) {
+            case "classification_standard":
+                return CLASSIFICATION_STANDARD;
             case "classification_performance":
                 return CLASSIFICATION_PERFORMANCE;
+            case "classification_instant":
+                return CLASSIFICATION_INSTANT;
             case "classification_light":
                 return CLASSIFICATION_LIGHT;
             default:
@@ -69,6 +83,10 @@ public final class LegacyClassificationConfigBaseProcessor {
     }
 
     public enum Value {
+        CLASSIFICATION_INSTANT,
+
+        CLASSIFICATION_STANDARD,
+
         CLASSIFICATION_PERFORMANCE,
 
         CLASSIFICATION_LIGHT,
@@ -77,6 +95,10 @@ public final class LegacyClassificationConfigBaseProcessor {
     }
 
     public interface Visitor<T> {
+        T visitClassificationInstant();
+
+        T visitClassificationStandard();
+
         T visitClassificationPerformance();
 
         T visitClassificationLight();

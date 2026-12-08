@@ -31,7 +31,7 @@ public final class MultiFileRunPackage {
     }
 
     /**
-     * @return The files to extract from. Each entry can be a URL or an existing Extend file ID.
+     * @return The files to extract from. Each entry can be a URL or an existing Extend file ID, and may carry its own <code>pageRanges</code>.
      */
     @JsonProperty("files")
     public List<MultiFileRunPackageFilesItem> getFiles() {
@@ -82,7 +82,7 @@ public final class MultiFileRunPackage {
         }
 
         /**
-         * <p>The files to extract from. Each entry can be a URL or an existing Extend file ID.</p>
+         * <p>The files to extract from. Each entry can be a URL or an existing Extend file ID, and may carry its own <code>pageRanges</code>.</p>
          */
         @JsonSetter(value = "files", nulls = Nulls.SKIP)
         public Builder files(List<MultiFileRunPackageFilesItem> files) {

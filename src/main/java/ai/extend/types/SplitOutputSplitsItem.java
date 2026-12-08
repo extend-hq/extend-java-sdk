@@ -39,6 +39,8 @@ public final class SplitOutputSplitsItem {
 
     private final String fileId;
 
+    private final Optional<SplitConfidence> confidence;
+
     private final Map<String, Object> additionalProperties;
 
     private SplitOutputSplitsItem(
@@ -51,6 +53,7 @@ public final class SplitOutputSplitsItem {
             String classificationId,
             String id,
             String fileId,
+            Optional<SplitConfidence> confidence,
             Map<String, Object> additionalProperties) {
         this.type = type;
         this.observation = observation;
@@ -61,6 +64,7 @@ public final class SplitOutputSplitsItem {
         this.classificationId = classificationId;
         this.id = id;
         this.fileId = fileId;
+        this.confidence = confidence;
         this.additionalProperties = additionalProperties;
     }
 
@@ -136,6 +140,11 @@ public final class SplitOutputSplitsItem {
         return fileId;
     }
 
+    @JsonProperty("confidence")
+    public Optional<SplitConfidence> getConfidence() {
+        return confidence;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -156,7 +165,8 @@ public final class SplitOutputSplitsItem {
                 && name.equals(other.name)
                 && classificationId.equals(other.classificationId)
                 && id.equals(other.id)
-                && fileId.equals(other.fileId);
+                && fileId.equals(other.fileId)
+                && confidence.equals(other.confidence);
     }
 
     @java.lang.Override
@@ -170,7 +180,8 @@ public final class SplitOutputSplitsItem {
                 this.name,
                 this.classificationId,
                 this.id,
-                this.fileId);
+                this.fileId,
+                this.confidence);
     }
 
     @java.lang.Override
@@ -249,6 +260,10 @@ public final class SplitOutputSplitsItem {
         _FinalStage name(Optional<String> name);
 
         _FinalStage name(String name);
+
+        _FinalStage confidence(Optional<SplitConfidence> confidence);
+
+        _FinalStage confidence(SplitConfidence confidence);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -278,6 +293,8 @@ public final class SplitOutputSplitsItem {
 
         private String fileId;
 
+        private Optional<SplitConfidence> confidence = Optional.empty();
+
         private Optional<String> name = Optional.empty();
 
         @JsonAnySetter
@@ -296,6 +313,7 @@ public final class SplitOutputSplitsItem {
             classificationId(other.getClassificationId());
             id(other.getId());
             fileId(other.getFileId());
+            confidence(other.getConfidence());
             return this;
         }
 
@@ -395,6 +413,19 @@ public final class SplitOutputSplitsItem {
             return this;
         }
 
+        @java.lang.Override
+        public _FinalStage confidence(SplitConfidence confidence) {
+            this.confidence = Optional.ofNullable(confidence);
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter(value = "confidence", nulls = Nulls.SKIP)
+        public _FinalStage confidence(Optional<SplitConfidence> confidence) {
+            this.confidence = confidence;
+            return this;
+        }
+
         /**
          * <p>Optional name for the split</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -427,6 +458,7 @@ public final class SplitOutputSplitsItem {
                     classificationId,
                     id,
                     fileId,
+                    confidence,
                     additionalProperties);
         }
     }

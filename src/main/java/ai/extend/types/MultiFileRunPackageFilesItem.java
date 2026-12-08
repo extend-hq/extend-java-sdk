@@ -32,9 +32,9 @@ public final class MultiFileRunPackageFilesItem {
     @SuppressWarnings("unchecked")
     public <T> T visit(Visitor<T> visitor) {
         if (this.type == 0) {
-            return visitor.visit((FileFromUrl) this.value);
+            return visitor.visit((MultifileFileFromUrl) this.value);
         } else if (this.type == 1) {
-            return visitor.visit((FileFromId) this.value);
+            return visitor.visit((MultifileFileFromId) this.value);
         }
         throw new IllegalStateException("Failed to visit value. This should never happen.");
     }
@@ -59,18 +59,18 @@ public final class MultiFileRunPackageFilesItem {
         return this.value.toString();
     }
 
-    public static MultiFileRunPackageFilesItem of(FileFromUrl value) {
+    public static MultiFileRunPackageFilesItem of(MultifileFileFromUrl value) {
         return new MultiFileRunPackageFilesItem(value, 0);
     }
 
-    public static MultiFileRunPackageFilesItem of(FileFromId value) {
+    public static MultiFileRunPackageFilesItem of(MultifileFileFromId value) {
         return new MultiFileRunPackageFilesItem(value, 1);
     }
 
     public interface Visitor<T> {
-        T visit(FileFromUrl value);
+        T visit(MultifileFileFromUrl value);
 
-        T visit(FileFromId value);
+        T visit(MultifileFileFromId value);
     }
 
     static final class Deserializer extends StdDeserializer<MultiFileRunPackageFilesItem> {
@@ -83,11 +83,11 @@ public final class MultiFileRunPackageFilesItem {
                 throws IOException {
             Object value = p.readValueAs(Object.class);
             try {
-                return of(ObjectMappers.JSON_MAPPER.convertValue(value, FileFromUrl.class));
+                return of(ObjectMappers.JSON_MAPPER.convertValue(value, MultifileFileFromUrl.class));
             } catch (RuntimeException e) {
             }
             try {
-                return of(ObjectMappers.JSON_MAPPER.convertValue(value, FileFromId.class));
+                return of(ObjectMappers.JSON_MAPPER.convertValue(value, MultifileFileFromId.class));
             } catch (RuntimeException e) {
             }
             throw new JsonParseException(p, "Failed to deserialize");

@@ -34,6 +34,10 @@ public final class ParseRunStatus {
 
     private final Optional<Map<String, Object>> metadata;
 
+    private final Optional<DataRetentionState> dataRetention;
+
+    private final boolean cacheHit;
+
     private final Map<String, Object> additionalProperties;
 
     private ParseRunStatus(
@@ -42,12 +46,16 @@ public final class ParseRunStatus {
             Optional<String> failureReason,
             Optional<String> failureMessage,
             Optional<Map<String, Object>> metadata,
+            Optional<DataRetentionState> dataRetention,
+            boolean cacheHit,
             Map<String, Object> additionalProperties) {
         this.id = id;
         this.status = status;
         this.failureReason = failureReason;
         this.failureMessage = failureMessage;
         this.metadata = metadata;
+        this.dataRetention = dataRetention;
+        this.cacheHit = cacheHit;
         this.additionalProperties = additionalProperties;
     }
 
@@ -117,6 +125,20 @@ public final class ParseRunStatus {
         return metadata;
     }
 
+    @JsonProperty("dataRetention")
+    public Optional<DataRetentionState> getDataRetention() {
+        return dataRetention;
+    }
+
+    /**
+     * @return Whether this run reused cached parsed output. Read after the run completes.
+     * Cache hits consume zero parsing credits. This is false when output was not reused.
+     */
+    @JsonProperty("cacheHit")
+    public boolean getCacheHit() {
+        return cacheHit;
+    }
+
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("failureReason")
     private Optional<String> _getFailureReason() {
@@ -151,12 +173,21 @@ public final class ParseRunStatus {
                 && status.equals(other.status)
                 && failureReason.equals(other.failureReason)
                 && failureMessage.equals(other.failureMessage)
-                && metadata.equals(other.metadata);
+                && metadata.equals(other.metadata)
+                && dataRetention.equals(other.dataRetention)
+                && cacheHit == other.cacheHit;
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.id, this.status, this.failureReason, this.failureMessage, this.metadata);
+        return Objects.hash(
+                this.id,
+                this.status,
+                this.failureReason,
+                this.failureMessage,
+                this.metadata,
+                this.dataRetention,
+                this.cacheHit);
     }
 
     @java.lang.Override
@@ -187,7 +218,15 @@ public final class ParseRunStatus {
          * <li><code>&quot;FAILED&quot;</code> - The processing failed (see <code>failureReason</code> for details)</li>
          * </ul>
          */
-        _FinalStage status(@NotNull ParseRunStatusStatus status);
+        CacheHitStage status(@NotNull ParseRunStatusStatus status);
+    }
+
+    public interface CacheHitStage {
+        /**
+         * <p>Whether this run reused cached parsed output. Read after the run completes.
+         * Cache hits consume zero parsing credits. This is false when output was not reused.</p>
+         */
+        _FinalStage cacheHit(boolean cacheHit);
     }
 
     public interface _FinalStage {
@@ -222,13 +261,21 @@ public final class ParseRunStatus {
         _FinalStage metadata(Map<String, Object> metadata);
 
         _FinalStage metadata(Nullable<Map<String, Object>> metadata);
+
+        _FinalStage dataRetention(Optional<DataRetentionState> dataRetention);
+
+        _FinalStage dataRetention(DataRetentionState dataRetention);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements IdStage, StatusStage, _FinalStage {
+    public static final class Builder implements IdStage, StatusStage, CacheHitStage, _FinalStage {
         private String id;
 
         private ParseRunStatusStatus status;
+
+        private boolean cacheHit;
+
+        private Optional<DataRetentionState> dataRetention = Optional.empty();
 
         private Optional<Map<String, Object>> metadata = Optional.empty();
 
@@ -248,6 +295,8 @@ public final class ParseRunStatus {
             failureReason(other.getFailureReason());
             failureMessage(other.getFailureMessage());
             metadata(other.getMetadata());
+            dataRetention(other.getDataRetention());
+            cacheHit(other.getCacheHit());
             return this;
         }
 
@@ -282,8 +331,35 @@ public final class ParseRunStatus {
          */
         @java.lang.Override
         @JsonSetter("status")
-        public _FinalStage status(@NotNull ParseRunStatusStatus status) {
+        public CacheHitStage status(@NotNull ParseRunStatusStatus status) {
             this.status = Objects.requireNonNull(status, "status must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Whether this run reused cached parsed output. Read after the run completes.
+         * Cache hits consume zero parsing credits. This is false when output was not reused.</p>
+         * <p>Whether this run reused cached parsed output. Read after the run completes.
+         * Cache hits consume zero parsing credits. This is false when output was not reused.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("cacheHit")
+        public _FinalStage cacheHit(boolean cacheHit) {
+            this.cacheHit = cacheHit;
+            return this;
+        }
+
+        @java.lang.Override
+        public _FinalStage dataRetention(DataRetentionState dataRetention) {
+            this.dataRetention = Optional.ofNullable(dataRetention);
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter(value = "dataRetention", nulls = Nulls.SKIP)
+        public _FinalStage dataRetention(Optional<DataRetentionState> dataRetention) {
+            this.dataRetention = dataRetention;
             return this;
         }
 
@@ -406,7 +482,8 @@ public final class ParseRunStatus {
 
         @java.lang.Override
         public ParseRunStatus build() {
-            return new ParseRunStatus(id, status, failureReason, failureMessage, metadata, additionalProperties);
+            return new ParseRunStatus(
+                    id, status, failureReason, failureMessage, metadata, dataRetention, cacheHit, additionalProperties);
         }
     }
 }

@@ -33,6 +33,8 @@ public final class SplitAdvancedOptions {
 
     private final Optional<Boolean> strictIdentifierModeEnabled;
 
+    private final Optional<Boolean> confidenceScoringEnabled;
+
     private final Map<String, Object> additionalProperties;
 
     private SplitAdvancedOptions(
@@ -42,6 +44,7 @@ public final class SplitAdvancedOptions {
             Optional<List<PageRangesItem>> pageRanges,
             Optional<Boolean> pageOverlapEnabled,
             Optional<Boolean> strictIdentifierModeEnabled,
+            Optional<Boolean> confidenceScoringEnabled,
             Map<String, Object> additionalProperties) {
         this.splitIdentifierRules = splitIdentifierRules;
         this.splitMethod = splitMethod;
@@ -49,6 +52,7 @@ public final class SplitAdvancedOptions {
         this.pageRanges = pageRanges;
         this.pageOverlapEnabled = pageOverlapEnabled;
         this.strictIdentifierModeEnabled = strictIdentifierModeEnabled;
+        this.confidenceScoringEnabled = confidenceScoringEnabled;
         this.additionalProperties = additionalProperties;
     }
 
@@ -103,6 +107,15 @@ public final class SplitAdvancedOptions {
         return strictIdentifierModeEnabled;
     }
 
+    /**
+     * @return When enabled, returns a <code>confidence</code> level (<code>&quot;low&quot;</code>, <code>&quot;medium&quot;</code>, or <code>&quot;high&quot;</code>) on each split in <code>output.splits</code>. Adds +0.25 credits per page.
+     * <p><strong>Availability:</strong> Supported on <code>splitting_performance</code> &gt;= 1.6.2 and <code>splitting_light</code> &gt;= 1.5.0. On other splitter versions, this setting has no effect and is not billed.</p>
+     */
+    @JsonProperty("confidenceScoringEnabled")
+    public Optional<Boolean> getConfidenceScoringEnabled() {
+        return confidenceScoringEnabled;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -120,7 +133,8 @@ public final class SplitAdvancedOptions {
                 && splitExcelDocumentsBySheetEnabled.equals(other.splitExcelDocumentsBySheetEnabled)
                 && pageRanges.equals(other.pageRanges)
                 && pageOverlapEnabled.equals(other.pageOverlapEnabled)
-                && strictIdentifierModeEnabled.equals(other.strictIdentifierModeEnabled);
+                && strictIdentifierModeEnabled.equals(other.strictIdentifierModeEnabled)
+                && confidenceScoringEnabled.equals(other.confidenceScoringEnabled);
     }
 
     @java.lang.Override
@@ -131,7 +145,8 @@ public final class SplitAdvancedOptions {
                 this.splitExcelDocumentsBySheetEnabled,
                 this.pageRanges,
                 this.pageOverlapEnabled,
-                this.strictIdentifierModeEnabled);
+                this.strictIdentifierModeEnabled,
+                this.confidenceScoringEnabled);
     }
 
     @java.lang.Override
@@ -157,6 +172,8 @@ public final class SplitAdvancedOptions {
 
         private Optional<Boolean> strictIdentifierModeEnabled = Optional.empty();
 
+        private Optional<Boolean> confidenceScoringEnabled = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -169,6 +186,7 @@ public final class SplitAdvancedOptions {
             pageRanges(other.getPageRanges());
             pageOverlapEnabled(other.getPageOverlapEnabled());
             strictIdentifierModeEnabled(other.getStrictIdentifierModeEnabled());
+            confidenceScoringEnabled(other.getConfidenceScoringEnabled());
             return this;
         }
 
@@ -259,6 +277,21 @@ public final class SplitAdvancedOptions {
             return this;
         }
 
+        /**
+         * <p>When enabled, returns a <code>confidence</code> level (<code>&quot;low&quot;</code>, <code>&quot;medium&quot;</code>, or <code>&quot;high&quot;</code>) on each split in <code>output.splits</code>. Adds +0.25 credits per page.</p>
+         * <p><strong>Availability:</strong> Supported on <code>splitting_performance</code> &gt;= 1.6.2 and <code>splitting_light</code> &gt;= 1.5.0. On other splitter versions, this setting has no effect and is not billed.</p>
+         */
+        @JsonSetter(value = "confidenceScoringEnabled", nulls = Nulls.SKIP)
+        public Builder confidenceScoringEnabled(Optional<Boolean> confidenceScoringEnabled) {
+            this.confidenceScoringEnabled = confidenceScoringEnabled;
+            return this;
+        }
+
+        public Builder confidenceScoringEnabled(Boolean confidenceScoringEnabled) {
+            this.confidenceScoringEnabled = Optional.ofNullable(confidenceScoringEnabled);
+            return this;
+        }
+
         public SplitAdvancedOptions build() {
             return new SplitAdvancedOptions(
                     splitIdentifierRules,
@@ -267,6 +300,7 @@ public final class SplitAdvancedOptions {
                     pageRanges,
                     pageOverlapEnabled,
                     strictIdentifierModeEnabled,
+                    confidenceScoringEnabled,
                     additionalProperties);
         }
     }

@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = FileFromId.Builder.class)
-public final class FileFromId {
+public final class FileFromId implements IFileFromId {
     private final String id;
 
     private final Map<String, Object> additionalProperties;
@@ -33,6 +33,7 @@ public final class FileFromId {
      * <p>Example: <code>&quot;file_xK9mLPqRtN3vS8wF5hB2cQ&quot;</code></p>
      */
     @JsonProperty("id")
+    @java.lang.Override
     public String getId() {
         return id;
     }

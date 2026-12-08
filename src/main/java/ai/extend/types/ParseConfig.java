@@ -32,6 +32,8 @@ public final class ParseConfig {
 
     private final Optional<ParseConfigAdvancedOptions> advancedOptions;
 
+    private final Optional<Boolean> useCache;
+
     private final Map<String, Object> additionalProperties;
 
     private ParseConfig(
@@ -41,6 +43,7 @@ public final class ParseConfig {
             Optional<String> engineVersion,
             Optional<ParseConfigBlockOptions> blockOptions,
             Optional<ParseConfigAdvancedOptions> advancedOptions,
+            Optional<Boolean> useCache,
             Map<String, Object> additionalProperties) {
         this.target = target;
         this.chunkingStrategy = chunkingStrategy;
@@ -48,6 +51,7 @@ public final class ParseConfig {
         this.engineVersion = engineVersion;
         this.blockOptions = blockOptions;
         this.advancedOptions = advancedOptions;
+        this.useCache = useCache;
         this.additionalProperties = additionalProperties;
     }
 
@@ -112,6 +116,22 @@ public final class ParseConfig {
         return advancedOptions;
     }
 
+    /**
+     * @return Opt in to parsed output caching for direct and batch parse runs. Set to true on both
+     * the initial and subsequent requests to reuse completed output for identical document
+     * content and effective parsing settings in the same organization, workspace, and environment.
+     * A cache hit creates a new run with <code>cacheHit: true</code> and zero parsing credits.
+     * A miss falls back to normal parsing and billing. Omit or set to false to bypass the cache.
+     * <p>Entries are eligible for reuse for up to seven days, or the applicable retention period
+     * if shorter. Zero data retention disables caching. This option does not enable caching
+     * for parsing inside other processors or workflows.</p>
+     * <p>See <a href="https://docs.extend.ai/parsing/caching">Parsed Output Caching</a> for matching rules and SDK examples.</p>
+     */
+    @JsonProperty("useCache")
+    public Optional<Boolean> getUseCache() {
+        return useCache;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -129,7 +149,8 @@ public final class ParseConfig {
                 && engine.equals(other.engine)
                 && engineVersion.equals(other.engineVersion)
                 && blockOptions.equals(other.blockOptions)
-                && advancedOptions.equals(other.advancedOptions);
+                && advancedOptions.equals(other.advancedOptions)
+                && useCache.equals(other.useCache);
     }
 
     @java.lang.Override
@@ -140,7 +161,8 @@ public final class ParseConfig {
                 this.engine,
                 this.engineVersion,
                 this.blockOptions,
-                this.advancedOptions);
+                this.advancedOptions,
+                this.useCache);
     }
 
     @java.lang.Override
@@ -166,6 +188,8 @@ public final class ParseConfig {
 
         private Optional<ParseConfigAdvancedOptions> advancedOptions = Optional.empty();
 
+        private Optional<Boolean> useCache = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -178,6 +202,7 @@ public final class ParseConfig {
             engineVersion(other.getEngineVersion());
             blockOptions(other.getBlockOptions());
             advancedOptions(other.getAdvancedOptions());
+            useCache(other.getUseCache());
             return this;
         }
 
@@ -278,6 +303,28 @@ public final class ParseConfig {
             return this;
         }
 
+        /**
+         * <p>Opt in to parsed output caching for direct and batch parse runs. Set to true on both
+         * the initial and subsequent requests to reuse completed output for identical document
+         * content and effective parsing settings in the same organization, workspace, and environment.
+         * A cache hit creates a new run with <code>cacheHit: true</code> and zero parsing credits.
+         * A miss falls back to normal parsing and billing. Omit or set to false to bypass the cache.</p>
+         * <p>Entries are eligible for reuse for up to seven days, or the applicable retention period
+         * if shorter. Zero data retention disables caching. This option does not enable caching
+         * for parsing inside other processors or workflows.</p>
+         * <p>See <a href="https://docs.extend.ai/parsing/caching">Parsed Output Caching</a> for matching rules and SDK examples.</p>
+         */
+        @JsonSetter(value = "useCache", nulls = Nulls.SKIP)
+        public Builder useCache(Optional<Boolean> useCache) {
+            this.useCache = useCache;
+            return this;
+        }
+
+        public Builder useCache(Boolean useCache) {
+            this.useCache = Optional.ofNullable(useCache);
+            return this;
+        }
+
         public ParseConfig build() {
             return new ParseConfig(
                     target,
@@ -286,6 +333,7 @@ public final class ParseConfig {
                     engineVersion,
                     blockOptions,
                     advancedOptions,
+                    useCache,
                     additionalProperties);
         }
     }

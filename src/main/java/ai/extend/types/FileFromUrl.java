@@ -20,7 +20,7 @@ import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = FileFromUrl.Builder.class)
-public final class FileFromUrl {
+public final class FileFromUrl implements IFileFromUrl {
     private final String url;
 
     private final Optional<String> name;
@@ -45,6 +45,7 @@ public final class FileFromUrl {
      * <p>Supported file types can be found <a href="https://docs.extend.ai/2026-02-09/general/supported-file-types">here</a>.</p>
      */
     @JsonProperty("url")
+    @java.lang.Override
     public String getUrl() {
         return url;
     }
@@ -53,6 +54,7 @@ public final class FileFromUrl {
      * @return The name of the file. If not set, the file name is taken from the URL.
      */
     @JsonProperty("name")
+    @java.lang.Override
     public Optional<String> getName() {
         return name;
     }

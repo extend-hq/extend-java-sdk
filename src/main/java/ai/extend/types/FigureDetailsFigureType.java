@@ -13,6 +13,8 @@ public final class FigureDetailsFigureType {
 
     public static final FigureDetailsFigureType CHART = new FigureDetailsFigureType(Value.CHART, "chart");
 
+    public static final FigureDetailsFigureType MODEL_3_D = new FigureDetailsFigureType(Value.MODEL_3_D, "model_3d");
+
     public static final FigureDetailsFigureType IMAGE = new FigureDetailsFigureType(Value.IMAGE, "image");
 
     public static final FigureDetailsFigureType DIAGRAM = new FigureDetailsFigureType(Value.DIAGRAM, "diagram");
@@ -56,6 +58,8 @@ public final class FigureDetailsFigureType {
                 return visitor.visitLogo();
             case CHART:
                 return visitor.visitChart();
+            case MODEL_3_D:
+                return visitor.visitModel3D();
             case IMAGE:
                 return visitor.visitImage();
             case DIAGRAM:
@@ -75,6 +79,8 @@ public final class FigureDetailsFigureType {
                 return LOGO;
             case "chart":
                 return CHART;
+            case "model_3d":
+                return MODEL_3_D;
             case "image":
                 return IMAGE;
             case "diagram":
@@ -95,6 +101,8 @@ public final class FigureDetailsFigureType {
 
         LOGO,
 
+        MODEL_3_D,
+
         UNKNOWN
     }
 
@@ -108,6 +116,8 @@ public final class FigureDetailsFigureType {
         T visitDiagram();
 
         T visitLogo();
+
+        T visitModel3D();
 
         T visitUnknown(String unknownType);
     }

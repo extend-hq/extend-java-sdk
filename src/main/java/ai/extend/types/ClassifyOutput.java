@@ -62,7 +62,7 @@ public final class ClassifyOutput {
     }
 
     /**
-     * @return A value between 0 and 1 indicating the model's confidence in the classification, where 1 represents maximum confidence
+     * @return A value between 0 and 1 indicating the model's confidence in the classification, where 1 represents maximum confidence. Included by default on <code>classification_instant</code> and <code>classification_standard</code> (&gt;= 1.2.0).
      */
     @JsonProperty("confidence")
     public double getConfidence() {
@@ -70,7 +70,7 @@ public final class ClassifyOutput {
     }
 
     /**
-     * @return Additional insights about the classification decision
+     * @return Additional insights about the classification decision, when available
      */
     @JsonProperty("insights")
     public List<Insight> getInsights() {
@@ -127,7 +127,7 @@ public final class ClassifyOutput {
 
     public interface ConfidenceStage {
         /**
-         * <p>A value between 0 and 1 indicating the model's confidence in the classification, where 1 represents maximum confidence</p>
+         * <p>A value between 0 and 1 indicating the model's confidence in the classification, where 1 represents maximum confidence. Included by default on <code>classification_instant</code> and <code>classification_standard</code> (&gt;= 1.2.0).</p>
          */
         _FinalStage confidence(double confidence);
     }
@@ -136,7 +136,7 @@ public final class ClassifyOutput {
         ClassifyOutput build();
 
         /**
-         * <p>Additional insights about the classification decision</p>
+         * <p>Additional insights about the classification decision, when available</p>
          */
         _FinalStage insights(List<Insight> insights);
 
@@ -194,8 +194,8 @@ public final class ClassifyOutput {
         }
 
         /**
-         * <p>A value between 0 and 1 indicating the model's confidence in the classification, where 1 represents maximum confidence</p>
-         * <p>A value between 0 and 1 indicating the model's confidence in the classification, where 1 represents maximum confidence</p>
+         * <p>A value between 0 and 1 indicating the model's confidence in the classification, where 1 represents maximum confidence. Included by default on <code>classification_instant</code> and <code>classification_standard</code> (&gt;= 1.2.0).</p>
+         * <p>A value between 0 and 1 indicating the model's confidence in the classification, where 1 represents maximum confidence. Included by default on <code>classification_instant</code> and <code>classification_standard</code> (&gt;= 1.2.0).</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -206,7 +206,7 @@ public final class ClassifyOutput {
         }
 
         /**
-         * <p>Additional insights about the classification decision</p>
+         * <p>Additional insights about the classification decision, when available</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -218,7 +218,7 @@ public final class ClassifyOutput {
         }
 
         /**
-         * <p>Additional insights about the classification decision</p>
+         * <p>Additional insights about the classification decision, when available</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -228,7 +228,7 @@ public final class ClassifyOutput {
         }
 
         /**
-         * <p>Additional insights about the classification decision</p>
+         * <p>Additional insights about the classification decision, when available</p>
          */
         @java.lang.Override
         @JsonSetter(value = "insights", nulls = Nulls.SKIP)

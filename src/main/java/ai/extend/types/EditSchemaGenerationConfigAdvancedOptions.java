@@ -28,6 +28,8 @@ public final class EditSchemaGenerationConfigAdvancedOptions {
 
     private final Optional<Boolean> conditionalGenerationEnabled;
 
+    private final Optional<Boolean> advancedSchemaRefinementEnabled;
+
     private final Map<String, Object> additionalProperties;
 
     private EditSchemaGenerationConfigAdvancedOptions(
@@ -35,11 +37,13 @@ public final class EditSchemaGenerationConfigAdvancedOptions {
             Optional<Boolean> radioEnumsEnabled,
             Optional<Boolean> nativeFieldsOnly,
             Optional<Boolean> conditionalGenerationEnabled,
+            Optional<Boolean> advancedSchemaRefinementEnabled,
             Map<String, Object> additionalProperties) {
         this.tableParsingEnabled = tableParsingEnabled;
         this.radioEnumsEnabled = radioEnumsEnabled;
         this.nativeFieldsOnly = nativeFieldsOnly;
         this.conditionalGenerationEnabled = conditionalGenerationEnabled;
+        this.advancedSchemaRefinementEnabled = advancedSchemaRefinementEnabled;
         this.additionalProperties = additionalProperties;
     }
 
@@ -75,6 +79,16 @@ public final class EditSchemaGenerationConfigAdvancedOptions {
         return conditionalGenerationEnabled;
     }
 
+    /**
+     * @return Refine generated field names and descriptions for consistency across the document. Custom instructions can nest related fields into objects and combine eligible checkbox or radio options into a single-choice enum. Adds processing latency.
+     * <p>Requires Edit engine <code>1.0.0</code> or later; disabled on earlier engines, including <code>1.0.0-beta</code>. If omitted, uses the organization default (off unless enabled for the organization). Explicit <code>true</code> or <code>false</code> overrides that default on supported engines.</p>
+     * <p>Use <code>config.instructions</code> to guide refinement. When <code>config.inputSchema</code> is supplied, refinement applies to the detected fields before mapping them to the input schema.</p>
+     */
+    @JsonProperty("advancedSchemaRefinementEnabled")
+    public Optional<Boolean> getAdvancedSchemaRefinementEnabled() {
+        return advancedSchemaRefinementEnabled;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -91,7 +105,8 @@ public final class EditSchemaGenerationConfigAdvancedOptions {
         return tableParsingEnabled.equals(other.tableParsingEnabled)
                 && radioEnumsEnabled.equals(other.radioEnumsEnabled)
                 && nativeFieldsOnly.equals(other.nativeFieldsOnly)
-                && conditionalGenerationEnabled.equals(other.conditionalGenerationEnabled);
+                && conditionalGenerationEnabled.equals(other.conditionalGenerationEnabled)
+                && advancedSchemaRefinementEnabled.equals(other.advancedSchemaRefinementEnabled);
     }
 
     @java.lang.Override
@@ -100,7 +115,8 @@ public final class EditSchemaGenerationConfigAdvancedOptions {
                 this.tableParsingEnabled,
                 this.radioEnumsEnabled,
                 this.nativeFieldsOnly,
-                this.conditionalGenerationEnabled);
+                this.conditionalGenerationEnabled,
+                this.advancedSchemaRefinementEnabled);
     }
 
     @java.lang.Override
@@ -122,6 +138,8 @@ public final class EditSchemaGenerationConfigAdvancedOptions {
 
         private Optional<Boolean> conditionalGenerationEnabled = Optional.empty();
 
+        private Optional<Boolean> advancedSchemaRefinementEnabled = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -132,6 +150,7 @@ public final class EditSchemaGenerationConfigAdvancedOptions {
             radioEnumsEnabled(other.getRadioEnumsEnabled());
             nativeFieldsOnly(other.getNativeFieldsOnly());
             conditionalGenerationEnabled(other.getConditionalGenerationEnabled());
+            advancedSchemaRefinementEnabled(other.getAdvancedSchemaRefinementEnabled());
             return this;
         }
 
@@ -191,12 +210,29 @@ public final class EditSchemaGenerationConfigAdvancedOptions {
             return this;
         }
 
+        /**
+         * <p>Refine generated field names and descriptions for consistency across the document. Custom instructions can nest related fields into objects and combine eligible checkbox or radio options into a single-choice enum. Adds processing latency.</p>
+         * <p>Requires Edit engine <code>1.0.0</code> or later; disabled on earlier engines, including <code>1.0.0-beta</code>. If omitted, uses the organization default (off unless enabled for the organization). Explicit <code>true</code> or <code>false</code> overrides that default on supported engines.</p>
+         * <p>Use <code>config.instructions</code> to guide refinement. When <code>config.inputSchema</code> is supplied, refinement applies to the detected fields before mapping them to the input schema.</p>
+         */
+        @JsonSetter(value = "advancedSchemaRefinementEnabled", nulls = Nulls.SKIP)
+        public Builder advancedSchemaRefinementEnabled(Optional<Boolean> advancedSchemaRefinementEnabled) {
+            this.advancedSchemaRefinementEnabled = advancedSchemaRefinementEnabled;
+            return this;
+        }
+
+        public Builder advancedSchemaRefinementEnabled(Boolean advancedSchemaRefinementEnabled) {
+            this.advancedSchemaRefinementEnabled = Optional.ofNullable(advancedSchemaRefinementEnabled);
+            return this;
+        }
+
         public EditSchemaGenerationConfigAdvancedOptions build() {
             return new EditSchemaGenerationConfigAdvancedOptions(
                     tableParsingEnabled,
                     radioEnumsEnabled,
                     nativeFieldsOnly,
                     conditionalGenerationEnabled,
+                    advancedSchemaRefinementEnabled,
                     additionalProperties);
         }
     }

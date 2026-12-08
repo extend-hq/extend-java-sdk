@@ -34,6 +34,10 @@ public final class ParseRunOutputMetadata {
 
     private final Optional<ParseRunOutputMetadataLanguageDetected> languageDetected;
 
+    private final Optional<WordParseMetadata> word;
+
+    private final Optional<PresentationParseMetadata> presentation;
+
     private final Map<String, Object> additionalProperties;
 
     private ParseRunOutputMetadata(
@@ -42,12 +46,16 @@ public final class ParseRunOutputMetadata {
             Optional<ParseRunOutputMetadataSourceEncoding> sourceEncoding,
             Optional<List<ParseRunOutputMetadataPagesItem>> pages,
             Optional<ParseRunOutputMetadataLanguageDetected> languageDetected,
+            Optional<WordParseMetadata> word,
+            Optional<PresentationParseMetadata> presentation,
             Map<String, Object> additionalProperties) {
         this.originalMimeType = originalMimeType;
         this.finalMimeType = finalMimeType;
         this.sourceEncoding = sourceEncoding;
         this.pages = pages;
         this.languageDetected = languageDetected;
+        this.word = word;
+        this.presentation = presentation;
         this.additionalProperties = additionalProperties;
     }
 
@@ -104,6 +112,22 @@ public final class ParseRunOutputMetadata {
         return languageDetected;
     }
 
+    /**
+     * @return Document-level output from native Word parsing, including comments and tracked changes. Only set when a Word file is parsed natively with <code>advancedOptions.requireOnlyNative</code>.
+     */
+    @JsonProperty("word")
+    public Optional<WordParseMetadata> getWord() {
+        return word;
+    }
+
+    /**
+     * @return Document-level output from native PowerPoint parsing, including slides and comments. Only set when a PowerPoint file is parsed natively with <code>advancedOptions.requireOnlyNative</code>.
+     */
+    @JsonProperty("presentation")
+    public Optional<PresentationParseMetadata> getPresentation() {
+        return presentation;
+    }
+
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("originalMimeType")
     private Optional<String> _getOriginalMimeType() {
@@ -144,13 +168,21 @@ public final class ParseRunOutputMetadata {
                 && finalMimeType.equals(other.finalMimeType)
                 && sourceEncoding.equals(other.sourceEncoding)
                 && pages.equals(other.pages)
-                && languageDetected.equals(other.languageDetected);
+                && languageDetected.equals(other.languageDetected)
+                && word.equals(other.word)
+                && presentation.equals(other.presentation);
     }
 
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.originalMimeType, this.finalMimeType, this.sourceEncoding, this.pages, this.languageDetected);
+                this.originalMimeType,
+                this.finalMimeType,
+                this.sourceEncoding,
+                this.pages,
+                this.languageDetected,
+                this.word,
+                this.presentation);
     }
 
     @java.lang.Override
@@ -174,6 +206,10 @@ public final class ParseRunOutputMetadata {
 
         private Optional<ParseRunOutputMetadataLanguageDetected> languageDetected = Optional.empty();
 
+        private Optional<WordParseMetadata> word = Optional.empty();
+
+        private Optional<PresentationParseMetadata> presentation = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -185,6 +221,8 @@ public final class ParseRunOutputMetadata {
             sourceEncoding(other.getSourceEncoding());
             pages(other.getPages());
             languageDetected(other.getLanguageDetected());
+            word(other.getWord());
+            presentation(other.getPresentation());
             return this;
         }
 
@@ -303,9 +341,44 @@ public final class ParseRunOutputMetadata {
             return this;
         }
 
+        /**
+         * <p>Document-level output from native Word parsing, including comments and tracked changes. Only set when a Word file is parsed natively with <code>advancedOptions.requireOnlyNative</code>.</p>
+         */
+        @JsonSetter(value = "word", nulls = Nulls.SKIP)
+        public Builder word(Optional<WordParseMetadata> word) {
+            this.word = word;
+            return this;
+        }
+
+        public Builder word(WordParseMetadata word) {
+            this.word = Optional.ofNullable(word);
+            return this;
+        }
+
+        /**
+         * <p>Document-level output from native PowerPoint parsing, including slides and comments. Only set when a PowerPoint file is parsed natively with <code>advancedOptions.requireOnlyNative</code>.</p>
+         */
+        @JsonSetter(value = "presentation", nulls = Nulls.SKIP)
+        public Builder presentation(Optional<PresentationParseMetadata> presentation) {
+            this.presentation = presentation;
+            return this;
+        }
+
+        public Builder presentation(PresentationParseMetadata presentation) {
+            this.presentation = Optional.ofNullable(presentation);
+            return this;
+        }
+
         public ParseRunOutputMetadata build() {
             return new ParseRunOutputMetadata(
-                    originalMimeType, finalMimeType, sourceEncoding, pages, languageDetected, additionalProperties);
+                    originalMimeType,
+                    finalMimeType,
+                    sourceEncoding,
+                    pages,
+                    languageDetected,
+                    word,
+                    presentation,
+                    additionalProperties);
         }
     }
 }

@@ -46,7 +46,7 @@ public final class ExtractRunSummary {
 
     private final Optional<FileSummary> file;
 
-    private final Optional<List<FileSummary>> files;
+    private final Optional<List<MultifileRunFileSummary>> files;
 
     private final Optional<String> parseRunId;
 
@@ -71,7 +71,7 @@ public final class ExtractRunSummary {
             boolean reviewed,
             boolean edited,
             Optional<FileSummary> file,
-            Optional<List<FileSummary>> files,
+            Optional<List<MultifileRunFileSummary>> files,
             Optional<String> parseRunId,
             String dashboardUrl,
             Optional<RunUsageSummary> usage,
@@ -220,11 +220,11 @@ public final class ExtractRunSummary {
     }
 
     /**
-     * @return The files that were processed, in the order they were submitted. Only populated for multifile runs (created with <code>package</code>).
+     * @return The files that were processed, in the order they were submitted. Only populated for multifile runs (created with <code>package</code>). Each entry carries the <code>pageRanges</code> that were applied to that file.
      * <p>For single-file runs, this is <code>null</code> — use <code>file</code> instead.</p>
      */
     @JsonIgnore
-    public Optional<List<FileSummary>> getFiles() {
+    public Optional<List<MultifileRunFileSummary>> getFiles() {
         if (files == null) {
             return Optional.empty();
         }
@@ -311,7 +311,7 @@ public final class ExtractRunSummary {
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("files")
-    private Optional<List<FileSummary>> _getFiles() {
+    private Optional<List<MultifileRunFileSummary>> _getFiles() {
         return files;
     }
 
@@ -506,14 +506,14 @@ public final class ExtractRunSummary {
         _FinalStage file(Nullable<FileSummary> file);
 
         /**
-         * <p>The files that were processed, in the order they were submitted. Only populated for multifile runs (created with <code>package</code>).</p>
+         * <p>The files that were processed, in the order they were submitted. Only populated for multifile runs (created with <code>package</code>). Each entry carries the <code>pageRanges</code> that were applied to that file.</p>
          * <p>For single-file runs, this is <code>null</code> — use <code>file</code> instead.</p>
          */
-        _FinalStage files(Optional<List<FileSummary>> files);
+        _FinalStage files(Optional<List<MultifileRunFileSummary>> files);
 
-        _FinalStage files(List<FileSummary> files);
+        _FinalStage files(List<MultifileRunFileSummary> files);
 
-        _FinalStage files(Nullable<List<FileSummary>> files);
+        _FinalStage files(Nullable<List<MultifileRunFileSummary>> files);
 
         /**
          * <p>The ID of the parse run that was used for this extract run.</p>
@@ -564,7 +564,7 @@ public final class ExtractRunSummary {
 
         private Optional<String> parseRunId = Optional.empty();
 
-        private Optional<List<FileSummary>> files = Optional.empty();
+        private Optional<List<MultifileRunFileSummary>> files = Optional.empty();
 
         private Optional<FileSummary> file = Optional.empty();
 
@@ -752,12 +752,12 @@ public final class ExtractRunSummary {
         }
 
         /**
-         * <p>The files that were processed, in the order they were submitted. Only populated for multifile runs (created with <code>package</code>).</p>
+         * <p>The files that were processed, in the order they were submitted. Only populated for multifile runs (created with <code>package</code>). Each entry carries the <code>pageRanges</code> that were applied to that file.</p>
          * <p>For single-file runs, this is <code>null</code> — use <code>file</code> instead.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage files(Nullable<List<FileSummary>> files) {
+        public _FinalStage files(Nullable<List<MultifileRunFileSummary>> files) {
             if (files.isNull()) {
                 this.files = null;
             } else if (files.isEmpty()) {
@@ -769,23 +769,23 @@ public final class ExtractRunSummary {
         }
 
         /**
-         * <p>The files that were processed, in the order they were submitted. Only populated for multifile runs (created with <code>package</code>).</p>
+         * <p>The files that were processed, in the order they were submitted. Only populated for multifile runs (created with <code>package</code>). Each entry carries the <code>pageRanges</code> that were applied to that file.</p>
          * <p>For single-file runs, this is <code>null</code> — use <code>file</code> instead.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage files(List<FileSummary> files) {
+        public _FinalStage files(List<MultifileRunFileSummary> files) {
             this.files = Optional.ofNullable(files);
             return this;
         }
 
         /**
-         * <p>The files that were processed, in the order they were submitted. Only populated for multifile runs (created with <code>package</code>).</p>
+         * <p>The files that were processed, in the order they were submitted. Only populated for multifile runs (created with <code>package</code>). Each entry carries the <code>pageRanges</code> that were applied to that file.</p>
          * <p>For single-file runs, this is <code>null</code> — use <code>file</code> instead.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "files", nulls = Nulls.SKIP)
-        public _FinalStage files(Optional<List<FileSummary>> files) {
+        public _FinalStage files(Optional<List<MultifileRunFileSummary>> files) {
             this.files = files;
             return this;
         }
