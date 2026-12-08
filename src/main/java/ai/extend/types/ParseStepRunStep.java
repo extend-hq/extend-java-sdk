@@ -10,12 +10,10 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -25,14 +23,11 @@ public final class ParseStepRunStep implements IWorkflowStepBase {
 
     private final String name;
 
-    private final Optional<String> type;
-
     private final Map<String, Object> additionalProperties;
 
-    private ParseStepRunStep(String id, String name, Optional<String> type, Map<String, Object> additionalProperties) {
+    private ParseStepRunStep(String id, String name, Map<String, Object> additionalProperties) {
         this.id = id;
         this.name = name;
-        this.type = type;
         this.additionalProperties = additionalProperties;
     }
 
@@ -70,8 +65,8 @@ public final class ParseStepRunStep implements IWorkflowStepBase {
      * @return The type of workflow step. Will always be <code>&quot;PARSE&quot;</code> for this step run type.
      */
     @JsonProperty("type")
-    public Optional<String> getType() {
-        return type;
+    public String getType() {
+        return "PARSE";
     }
 
     @java.lang.Override
@@ -86,12 +81,12 @@ public final class ParseStepRunStep implements IWorkflowStepBase {
     }
 
     private boolean equalTo(ParseStepRunStep other) {
-        return id.equals(other.id) && name.equals(other.name) && type.equals(other.type);
+        return id.equals(other.id) && name.equals(other.name);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.id, this.name, this.type);
+        return Objects.hash(this.id, this.name);
     }
 
     @java.lang.Override
@@ -124,13 +119,6 @@ public final class ParseStepRunStep implements IWorkflowStepBase {
 
     public interface _FinalStage {
         ParseStepRunStep build();
-
-        /**
-         * <p>The type of workflow step. Will always be <code>&quot;PARSE&quot;</code> for this step run type.</p>
-         */
-        _FinalStage type(Optional<String> type);
-
-        _FinalStage type(String type);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -138,8 +126,6 @@ public final class ParseStepRunStep implements IWorkflowStepBase {
         private String id;
 
         private String name;
-
-        private Optional<String> type = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -150,7 +136,6 @@ public final class ParseStepRunStep implements IWorkflowStepBase {
         public Builder from(ParseStepRunStep other) {
             id(other.getId());
             name(other.getName());
-            type(other.getType());
             return this;
         }
 
@@ -184,29 +169,9 @@ public final class ParseStepRunStep implements IWorkflowStepBase {
             return this;
         }
 
-        /**
-         * <p>The type of workflow step. Will always be <code>&quot;PARSE&quot;</code> for this step run type.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage type(String type) {
-            this.type = Optional.ofNullable(type);
-            return this;
-        }
-
-        /**
-         * <p>The type of workflow step. Will always be <code>&quot;PARSE&quot;</code> for this step run type.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "type", nulls = Nulls.SKIP)
-        public _FinalStage type(Optional<String> type) {
-            this.type = type;
-            return this;
-        }
-
         @java.lang.Override
         public ParseStepRunStep build() {
-            return new ParseStepRunStep(id, name, type, additionalProperties);
+            return new ParseStepRunStep(id, name, additionalProperties);
         }
     }
 }

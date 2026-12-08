@@ -24,26 +24,34 @@ public final class EditConfigAdvancedOptions {
 
     private final Optional<Boolean> flattenPdf;
 
+    private final Optional<Boolean> preserveSignatureValidity;
+
     private final Optional<Boolean> radioEnumsEnabled;
 
     private final Optional<Boolean> nativeFieldsOnly;
 
     private final Optional<Boolean> conditionalGenerationEnabled;
 
+    private final Optional<Boolean> advancedSchemaRefinementEnabled;
+
     private final Map<String, Object> additionalProperties;
 
     private EditConfigAdvancedOptions(
             Optional<Boolean> tableParsingEnabled,
             Optional<Boolean> flattenPdf,
+            Optional<Boolean> preserveSignatureValidity,
             Optional<Boolean> radioEnumsEnabled,
             Optional<Boolean> nativeFieldsOnly,
             Optional<Boolean> conditionalGenerationEnabled,
+            Optional<Boolean> advancedSchemaRefinementEnabled,
             Map<String, Object> additionalProperties) {
         this.tableParsingEnabled = tableParsingEnabled;
         this.flattenPdf = flattenPdf;
+        this.preserveSignatureValidity = preserveSignatureValidity;
         this.radioEnumsEnabled = radioEnumsEnabled;
         this.nativeFieldsOnly = nativeFieldsOnly;
         this.conditionalGenerationEnabled = conditionalGenerationEnabled;
+        this.advancedSchemaRefinementEnabled = advancedSchemaRefinementEnabled;
         this.additionalProperties = additionalProperties;
     }
 
@@ -56,11 +64,21 @@ public final class EditConfigAdvancedOptions {
     }
 
     /**
-     * @return Whether to flatten PDF forms after editing (makes form fields non-editable). Defaults to <code>true</code> for Edit <code>1.0.0</code> and <code>0.0.1</code>, and <code>false</code> for <code>1.0.0-beta</code>.
+     * @return Whether to flatten PDF forms after editing (makes form fields non-editable). Defaults to <code>true</code> for Edit <code>1.0.0</code> and <code>0.0.1</code>, and <code>false</code> for <code>1.0.0-beta</code>. When <code>preserveSignatureValidity</code> is enabled, defaults to <code>false</code> if omitted. Flattening signed or append-only PDFs is not supported in preservation mode.
      */
     @JsonProperty("flattenPdf")
     public Optional<Boolean> getFlattenPdf() {
         return flattenPdf;
+    }
+
+    /**
+     * @return When enabled, attempts to preserve existing digital signature validity on signed or append-only PDFs. Requires Edit engine <code>1.0.0-beta</code> or later. Defaults to <code>false</code>, allowing edits that may invalidate existing signatures.
+     * <p>Form filling is limited to existing compatible fields: set <code>extend_edit:source_acroform.fieldName</code> on each schema property to identify its existing PDF field. Matching schema field names are also supported. Missing text, choice, checkbox, and table fields are not created; incompatible edits may be skipped, and the run fails with <code>INVALID_OPTIONS</code> if all requested fields are blocked. New signatures may still be added where permitted.</p>
+     * <p>Defaults <code>flattenPdf</code> to <code>false</code> when omitted. On signed or append-only PDFs, explicitly setting <code>flattenPdf: true</code> fails with <code>INVALID_OPTIONS</code>. PDFs certified to permit no changes, or PDFs that cannot be saved incrementally, also fail in this mode.</p>
+     */
+    @JsonProperty("preserveSignatureValidity")
+    public Optional<Boolean> getPreserveSignatureValidity() {
+        return preserveSignatureValidity;
     }
 
     /**
@@ -87,6 +105,16 @@ public final class EditConfigAdvancedOptions {
         return conditionalGenerationEnabled;
     }
 
+    /**
+     * @return Refine generated field names and descriptions for consistency across the document. Custom instructions can nest related fields into objects and combine eligible checkbox or radio options into a single-choice enum. Adds processing latency.
+     * <p>Requires Edit engine <code>1.0.0</code> or later; disabled on earlier engines, including <code>1.0.0-beta</code>. If omitted, uses the organization default (off unless enabled for the organization). Explicit <code>true</code> or <code>false</code> overrides that default on supported engines.</p>
+     * <p>Applies only when generating a schema automatically; has no effect when <code>config.schema</code> is supplied. Use <code>config.schemaGenerationInstructions</code> to guide refinement.</p>
+     */
+    @JsonProperty("advancedSchemaRefinementEnabled")
+    public Optional<Boolean> getAdvancedSchemaRefinementEnabled() {
+        return advancedSchemaRefinementEnabled;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -101,9 +129,11 @@ public final class EditConfigAdvancedOptions {
     private boolean equalTo(EditConfigAdvancedOptions other) {
         return tableParsingEnabled.equals(other.tableParsingEnabled)
                 && flattenPdf.equals(other.flattenPdf)
+                && preserveSignatureValidity.equals(other.preserveSignatureValidity)
                 && radioEnumsEnabled.equals(other.radioEnumsEnabled)
                 && nativeFieldsOnly.equals(other.nativeFieldsOnly)
-                && conditionalGenerationEnabled.equals(other.conditionalGenerationEnabled);
+                && conditionalGenerationEnabled.equals(other.conditionalGenerationEnabled)
+                && advancedSchemaRefinementEnabled.equals(other.advancedSchemaRefinementEnabled);
     }
 
     @java.lang.Override
@@ -111,9 +141,11 @@ public final class EditConfigAdvancedOptions {
         return Objects.hash(
                 this.tableParsingEnabled,
                 this.flattenPdf,
+                this.preserveSignatureValidity,
                 this.radioEnumsEnabled,
                 this.nativeFieldsOnly,
-                this.conditionalGenerationEnabled);
+                this.conditionalGenerationEnabled,
+                this.advancedSchemaRefinementEnabled);
     }
 
     @java.lang.Override
@@ -131,11 +163,15 @@ public final class EditConfigAdvancedOptions {
 
         private Optional<Boolean> flattenPdf = Optional.empty();
 
+        private Optional<Boolean> preserveSignatureValidity = Optional.empty();
+
         private Optional<Boolean> radioEnumsEnabled = Optional.empty();
 
         private Optional<Boolean> nativeFieldsOnly = Optional.empty();
 
         private Optional<Boolean> conditionalGenerationEnabled = Optional.empty();
+
+        private Optional<Boolean> advancedSchemaRefinementEnabled = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -145,9 +181,11 @@ public final class EditConfigAdvancedOptions {
         public Builder from(EditConfigAdvancedOptions other) {
             tableParsingEnabled(other.getTableParsingEnabled());
             flattenPdf(other.getFlattenPdf());
+            preserveSignatureValidity(other.getPreserveSignatureValidity());
             radioEnumsEnabled(other.getRadioEnumsEnabled());
             nativeFieldsOnly(other.getNativeFieldsOnly());
             conditionalGenerationEnabled(other.getConditionalGenerationEnabled());
+            advancedSchemaRefinementEnabled(other.getAdvancedSchemaRefinementEnabled());
             return this;
         }
 
@@ -166,7 +204,7 @@ public final class EditConfigAdvancedOptions {
         }
 
         /**
-         * <p>Whether to flatten PDF forms after editing (makes form fields non-editable). Defaults to <code>true</code> for Edit <code>1.0.0</code> and <code>0.0.1</code>, and <code>false</code> for <code>1.0.0-beta</code>.</p>
+         * <p>Whether to flatten PDF forms after editing (makes form fields non-editable). Defaults to <code>true</code> for Edit <code>1.0.0</code> and <code>0.0.1</code>, and <code>false</code> for <code>1.0.0-beta</code>. When <code>preserveSignatureValidity</code> is enabled, defaults to <code>false</code> if omitted. Flattening signed or append-only PDFs is not supported in preservation mode.</p>
          */
         @JsonSetter(value = "flattenPdf", nulls = Nulls.SKIP)
         public Builder flattenPdf(Optional<Boolean> flattenPdf) {
@@ -176,6 +214,22 @@ public final class EditConfigAdvancedOptions {
 
         public Builder flattenPdf(Boolean flattenPdf) {
             this.flattenPdf = Optional.ofNullable(flattenPdf);
+            return this;
+        }
+
+        /**
+         * <p>When enabled, attempts to preserve existing digital signature validity on signed or append-only PDFs. Requires Edit engine <code>1.0.0-beta</code> or later. Defaults to <code>false</code>, allowing edits that may invalidate existing signatures.</p>
+         * <p>Form filling is limited to existing compatible fields: set <code>extend_edit:source_acroform.fieldName</code> on each schema property to identify its existing PDF field. Matching schema field names are also supported. Missing text, choice, checkbox, and table fields are not created; incompatible edits may be skipped, and the run fails with <code>INVALID_OPTIONS</code> if all requested fields are blocked. New signatures may still be added where permitted.</p>
+         * <p>Defaults <code>flattenPdf</code> to <code>false</code> when omitted. On signed or append-only PDFs, explicitly setting <code>flattenPdf: true</code> fails with <code>INVALID_OPTIONS</code>. PDFs certified to permit no changes, or PDFs that cannot be saved incrementally, also fail in this mode.</p>
+         */
+        @JsonSetter(value = "preserveSignatureValidity", nulls = Nulls.SKIP)
+        public Builder preserveSignatureValidity(Optional<Boolean> preserveSignatureValidity) {
+            this.preserveSignatureValidity = preserveSignatureValidity;
+            return this;
+        }
+
+        public Builder preserveSignatureValidity(Boolean preserveSignatureValidity) {
+            this.preserveSignatureValidity = Optional.ofNullable(preserveSignatureValidity);
             return this;
         }
 
@@ -221,13 +275,31 @@ public final class EditConfigAdvancedOptions {
             return this;
         }
 
+        /**
+         * <p>Refine generated field names and descriptions for consistency across the document. Custom instructions can nest related fields into objects and combine eligible checkbox or radio options into a single-choice enum. Adds processing latency.</p>
+         * <p>Requires Edit engine <code>1.0.0</code> or later; disabled on earlier engines, including <code>1.0.0-beta</code>. If omitted, uses the organization default (off unless enabled for the organization). Explicit <code>true</code> or <code>false</code> overrides that default on supported engines.</p>
+         * <p>Applies only when generating a schema automatically; has no effect when <code>config.schema</code> is supplied. Use <code>config.schemaGenerationInstructions</code> to guide refinement.</p>
+         */
+        @JsonSetter(value = "advancedSchemaRefinementEnabled", nulls = Nulls.SKIP)
+        public Builder advancedSchemaRefinementEnabled(Optional<Boolean> advancedSchemaRefinementEnabled) {
+            this.advancedSchemaRefinementEnabled = advancedSchemaRefinementEnabled;
+            return this;
+        }
+
+        public Builder advancedSchemaRefinementEnabled(Boolean advancedSchemaRefinementEnabled) {
+            this.advancedSchemaRefinementEnabled = Optional.ofNullable(advancedSchemaRefinementEnabled);
+            return this;
+        }
+
         public EditConfigAdvancedOptions build() {
             return new EditConfigAdvancedOptions(
                     tableParsingEnabled,
                     flattenPdf,
+                    preserveSignatureValidity,
                     radioEnumsEnabled,
                     nativeFieldsOnly,
                     conditionalGenerationEnabled,
+                    advancedSchemaRefinementEnabled,
                     additionalProperties);
         }
     }

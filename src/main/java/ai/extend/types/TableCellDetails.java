@@ -24,6 +24,10 @@ public final class TableCellDetails {
 
     private final int columnIndex;
 
+    private final Optional<Integer> rowSpan;
+
+    private final Optional<Integer> columnSpan;
+
     private final Optional<String> cellReference;
 
     private final Optional<String> formula;
@@ -35,12 +39,16 @@ public final class TableCellDetails {
     private TableCellDetails(
             int rowIndex,
             int columnIndex,
+            Optional<Integer> rowSpan,
+            Optional<Integer> columnSpan,
             Optional<String> cellReference,
             Optional<String> formula,
             Optional<CellFormatting> formatting,
             Map<String, Object> additionalProperties) {
         this.rowIndex = rowIndex;
         this.columnIndex = columnIndex;
+        this.rowSpan = rowSpan;
+        this.columnSpan = columnSpan;
         this.cellReference = cellReference;
         this.formula = formula;
         this.formatting = formatting;
@@ -63,6 +71,22 @@ public final class TableCellDetails {
     @JsonProperty("columnIndex")
     public int getColumnIndex() {
         return columnIndex;
+    }
+
+    /**
+     * @return The number of rows this cell spans. Set on cells from native Word and PowerPoint parsing.
+     */
+    @JsonProperty("rowSpan")
+    public Optional<Integer> getRowSpan() {
+        return rowSpan;
+    }
+
+    /**
+     * @return The number of columns this cell spans. Set on cells from native Word and PowerPoint parsing.
+     */
+    @JsonProperty("columnSpan")
+    public Optional<Integer> getColumnSpan() {
+        return columnSpan;
     }
 
     /**
@@ -103,6 +127,8 @@ public final class TableCellDetails {
     private boolean equalTo(TableCellDetails other) {
         return rowIndex == other.rowIndex
                 && columnIndex == other.columnIndex
+                && rowSpan.equals(other.rowSpan)
+                && columnSpan.equals(other.columnSpan)
                 && cellReference.equals(other.cellReference)
                 && formula.equals(other.formula)
                 && formatting.equals(other.formatting);
@@ -110,7 +136,14 @@ public final class TableCellDetails {
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.rowIndex, this.columnIndex, this.cellReference, this.formula, this.formatting);
+        return Objects.hash(
+                this.rowIndex,
+                this.columnIndex,
+                this.rowSpan,
+                this.columnSpan,
+                this.cellReference,
+                this.formula,
+                this.formatting);
     }
 
     @java.lang.Override
@@ -134,6 +167,20 @@ public final class TableCellDetails {
 
     public interface _FinalStage {
         TableCellDetails build();
+
+        /**
+         * <p>The number of rows this cell spans. Set on cells from native Word and PowerPoint parsing.</p>
+         */
+        _FinalStage rowSpan(Optional<Integer> rowSpan);
+
+        _FinalStage rowSpan(Integer rowSpan);
+
+        /**
+         * <p>The number of columns this cell spans. Set on cells from native Word and PowerPoint parsing.</p>
+         */
+        _FinalStage columnSpan(Optional<Integer> columnSpan);
+
+        _FinalStage columnSpan(Integer columnSpan);
 
         /**
          * <p>Source spreadsheet cell or range in A1 notation, such as <code>B2</code> or <code>A1:C1</code> for a merged cell. Only set for Excel table cells when <code>advancedOptions.excelIncludeCellMetadata</code> is enabled.</p>
@@ -169,6 +216,10 @@ public final class TableCellDetails {
 
         private Optional<String> cellReference = Optional.empty();
 
+        private Optional<Integer> columnSpan = Optional.empty();
+
+        private Optional<Integer> rowSpan = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -178,6 +229,8 @@ public final class TableCellDetails {
         public Builder from(TableCellDetails other) {
             rowIndex(other.getRowIndex());
             columnIndex(other.getColumnIndex());
+            rowSpan(other.getRowSpan());
+            columnSpan(other.getColumnSpan());
             cellReference(other.getCellReference());
             formula(other.getFormula());
             formatting(other.getFormatting());
@@ -258,10 +311,57 @@ public final class TableCellDetails {
             return this;
         }
 
+        /**
+         * <p>The number of columns this cell spans. Set on cells from native Word and PowerPoint parsing.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage columnSpan(Integer columnSpan) {
+            this.columnSpan = Optional.ofNullable(columnSpan);
+            return this;
+        }
+
+        /**
+         * <p>The number of columns this cell spans. Set on cells from native Word and PowerPoint parsing.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "columnSpan", nulls = Nulls.SKIP)
+        public _FinalStage columnSpan(Optional<Integer> columnSpan) {
+            this.columnSpan = columnSpan;
+            return this;
+        }
+
+        /**
+         * <p>The number of rows this cell spans. Set on cells from native Word and PowerPoint parsing.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage rowSpan(Integer rowSpan) {
+            this.rowSpan = Optional.ofNullable(rowSpan);
+            return this;
+        }
+
+        /**
+         * <p>The number of rows this cell spans. Set on cells from native Word and PowerPoint parsing.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "rowSpan", nulls = Nulls.SKIP)
+        public _FinalStage rowSpan(Optional<Integer> rowSpan) {
+            this.rowSpan = rowSpan;
+            return this;
+        }
+
         @java.lang.Override
         public TableCellDetails build() {
             return new TableCellDetails(
-                    rowIndex, columnIndex, cellReference, formula, formatting, additionalProperties);
+                    rowIndex,
+                    columnIndex,
+                    rowSpan,
+                    columnSpan,
+                    cellReference,
+                    formula,
+                    formatting,
+                    additionalProperties);
         }
     }
 }

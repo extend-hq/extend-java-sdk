@@ -47,7 +47,7 @@ public final class BlockMetadata {
     }
 
     /**
-     * @return Information about the page this block appears on.
+     * @return Information about the page this block appears on. Not set on blocks from native Word parsing, which has no pages. On blocks from native PowerPoint parsing, <code>number</code> is the 1-based slide number and <code>width</code>/<code>height</code> are the slide size in pixels at 96 DPI (1280 × 720 for a standard 16:9 slide).
      */
     @JsonProperty("page")
     public Optional<BlockMetadataPage> getPage() {
@@ -152,7 +152,7 @@ public final class BlockMetadata {
         }
 
         /**
-         * <p>Information about the page this block appears on.</p>
+         * <p>Information about the page this block appears on. Not set on blocks from native Word parsing, which has no pages. On blocks from native PowerPoint parsing, <code>number</code> is the 1-based slide number and <code>width</code>/<code>height</code> are the slide size in pixels at 96 DPI (1280 × 720 for a standard 16:9 slide).</p>
          */
         @JsonSetter(value = "page", nulls = Nulls.SKIP)
         public Builder page(Optional<BlockMetadataPage> page) {

@@ -13,6 +13,8 @@ public final class BlockType {
 
     public static final BlockType PAGE_NUMBER = new BlockType(Value.PAGE_NUMBER, "page_number");
 
+    public static final BlockType LEGEND = new BlockType(Value.LEGEND, "legend");
+
     public static final BlockType TEXT = new BlockType(Value.TEXT, "text");
 
     public static final BlockType HEADING = new BlockType(Value.HEADING, "heading");
@@ -22,6 +24,8 @@ public final class BlockType {
     public static final BlockType HEADER = new BlockType(Value.HEADER, "header");
 
     public static final BlockType FORMULA = new BlockType(Value.FORMULA, "formula");
+
+    public static final BlockType WATERMARK = new BlockType(Value.WATERMARK, "watermark");
 
     public static final BlockType BARCODE = new BlockType(Value.BARCODE, "barcode");
 
@@ -70,6 +74,8 @@ public final class BlockType {
                 return visitor.visitKeyValue();
             case PAGE_NUMBER:
                 return visitor.visitPageNumber();
+            case LEGEND:
+                return visitor.visitLegend();
             case TEXT:
                 return visitor.visitText();
             case HEADING:
@@ -80,6 +86,8 @@ public final class BlockType {
                 return visitor.visitHeader();
             case FORMULA:
                 return visitor.visitFormula();
+            case WATERMARK:
+                return visitor.visitWatermark();
             case BARCODE:
                 return visitor.visitBarcode();
             case TABLE:
@@ -105,6 +113,8 @@ public final class BlockType {
                 return KEY_VALUE;
             case "page_number":
                 return PAGE_NUMBER;
+            case "legend":
+                return LEGEND;
             case "text":
                 return TEXT;
             case "heading":
@@ -115,6 +125,8 @@ public final class BlockType {
                 return HEADER;
             case "formula":
                 return FORMULA;
+            case "watermark":
+                return WATERMARK;
             case "barcode":
                 return BARCODE;
             case "table":
@@ -157,6 +169,10 @@ public final class BlockType {
 
         FOOTER,
 
+        WATERMARK,
+
+        LEGEND,
+
         UNKNOWN
     }
 
@@ -186,6 +202,10 @@ public final class BlockType {
         T visitHeader();
 
         T visitFooter();
+
+        T visitWatermark();
+
+        T visitLegend();
 
         T visitUnknown(String unknownType);
     }

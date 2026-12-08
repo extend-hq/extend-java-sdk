@@ -9,6 +9,8 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public final class ParseRunSummaryStatus {
     public static final ParseRunSummaryStatus PROCESSING = new ParseRunSummaryStatus(Value.PROCESSING, "PROCESSING");
 
+    public static final ParseRunSummaryStatus CANCELLED = new ParseRunSummaryStatus(Value.CANCELLED, "CANCELLED");
+
     public static final ParseRunSummaryStatus PROCESSED = new ParseRunSummaryStatus(Value.PROCESSED, "PROCESSED");
 
     public static final ParseRunSummaryStatus PENDING = new ParseRunSummaryStatus(Value.PENDING, "PENDING");
@@ -50,6 +52,8 @@ public final class ParseRunSummaryStatus {
         switch (value) {
             case PROCESSING:
                 return visitor.visitProcessing();
+            case CANCELLED:
+                return visitor.visitCancelled();
             case PROCESSED:
                 return visitor.visitProcessed();
             case PENDING:
@@ -67,6 +71,8 @@ public final class ParseRunSummaryStatus {
         switch (value) {
             case "PROCESSING":
                 return PROCESSING;
+            case "CANCELLED":
+                return CANCELLED;
             case "PROCESSED":
                 return PROCESSED;
             case "PENDING":
@@ -87,6 +93,8 @@ public final class ParseRunSummaryStatus {
 
         FAILED,
 
+        CANCELLED,
+
         UNKNOWN
     }
 
@@ -98,6 +106,8 @@ public final class ParseRunSummaryStatus {
         T visitProcessed();
 
         T visitFailed();
+
+        T visitCancelled();
 
         T visitUnknown(String unknownType);
     }

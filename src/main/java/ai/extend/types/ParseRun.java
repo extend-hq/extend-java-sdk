@@ -48,6 +48,10 @@ public final class ParseRun {
 
     private final Optional<RunUsage> usage;
 
+    private final Optional<DataRetentionState> dataRetention;
+
+    private final boolean cacheHit;
+
     private final Map<String, Object> additionalProperties;
 
     private ParseRun(
@@ -63,6 +67,8 @@ public final class ParseRun {
             Optional<ParseRunMetrics> metrics,
             ParseConfig config,
             Optional<RunUsage> usage,
+            Optional<DataRetentionState> dataRetention,
+            boolean cacheHit,
             Map<String, Object> additionalProperties) {
         this.id = id;
         this.batchId = batchId;
@@ -76,6 +82,8 @@ public final class ParseRun {
         this.metrics = metrics;
         this.config = config;
         this.usage = usage;
+        this.dataRetention = dataRetention;
+        this.cacheHit = cacheHit;
         this.additionalProperties = additionalProperties;
     }
 
@@ -124,6 +132,7 @@ public final class ParseRun {
      * <li><code>&quot;PROCESSING&quot;</code> - The file is still being processed</li>
      * <li><code>&quot;PROCESSED&quot;</code> - The file was successfully processed</li>
      * <li><code>&quot;FAILED&quot;</code> - The processing failed (see <code>failureReason</code> for details)</li>
+     * <li><code>&quot;CANCELLED&quot;</code> - The run was cancelled with <code>POST /parse_runs/{id}/cancel</code></li>
      * </ul>
      */
     @JsonProperty("status")
@@ -241,6 +250,20 @@ public final class ParseRun {
         return usage;
     }
 
+    @JsonProperty("dataRetention")
+    public Optional<DataRetentionState> getDataRetention() {
+        return dataRetention;
+    }
+
+    /**
+     * @return Whether this run reused cached parsed output. Read after the run completes.
+     * Cache hits consume zero parsing credits. This is false when output was not reused.
+     */
+    @JsonProperty("cacheHit")
+    public boolean getCacheHit() {
+        return cacheHit;
+    }
+
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("batchId")
     private Optional<String> _getBatchId() {
@@ -312,7 +335,9 @@ public final class ParseRun {
                 && outputUrl.equals(other.outputUrl)
                 && metrics.equals(other.metrics)
                 && config.equals(other.config)
-                && usage.equals(other.usage);
+                && usage.equals(other.usage)
+                && dataRetention.equals(other.dataRetention)
+                && cacheHit == other.cacheHit;
     }
 
     @java.lang.Override
@@ -329,7 +354,9 @@ public final class ParseRun {
                 this.outputUrl,
                 this.metrics,
                 this.config,
-                this.usage);
+                this.usage,
+                this.dataRetention,
+                this.cacheHit);
     }
 
     @java.lang.Override
@@ -366,6 +393,7 @@ public final class ParseRun {
          * <li><code>&quot;PROCESSING&quot;</code> - The file is still being processed</li>
          * <li><code>&quot;PROCESSED&quot;</code> - The file was successfully processed</li>
          * <li><code>&quot;FAILED&quot;</code> - The processing failed (see <code>failureReason</code> for details)</li>
+         * <li><code>&quot;CANCELLED&quot;</code> - The run was cancelled with <code>POST /parse_runs/{id}/cancel</code></li>
          * </ul>
          */
         ConfigStage status(@NotNull ParseRunStatusEnum status);
@@ -375,7 +403,15 @@ public final class ParseRun {
         /**
          * <p>The configuration used for the parsing process, including any default values that were applied.</p>
          */
-        _FinalStage config(@NotNull ParseConfig config);
+        CacheHitStage config(@NotNull ParseConfig config);
+    }
+
+    public interface CacheHitStage {
+        /**
+         * <p>Whether this run reused cached parsed output. Read after the run completes.
+         * Cache hits consume zero parsing credits. This is false when output was not reused.</p>
+         */
+        _FinalStage cacheHit(boolean cacheHit);
     }
 
     public interface _FinalStage {
@@ -479,10 +515,15 @@ public final class ParseRun {
         _FinalStage usage(RunUsage usage);
 
         _FinalStage usage(Nullable<RunUsage> usage);
+
+        _FinalStage dataRetention(Optional<DataRetentionState> dataRetention);
+
+        _FinalStage dataRetention(DataRetentionState dataRetention);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements IdStage, FileStage, StatusStage, ConfigStage, _FinalStage {
+    public static final class Builder
+            implements IdStage, FileStage, StatusStage, ConfigStage, CacheHitStage, _FinalStage {
         private String id;
 
         private FileSummary file;
@@ -490,6 +531,10 @@ public final class ParseRun {
         private ParseRunStatusEnum status;
 
         private ParseConfig config;
+
+        private boolean cacheHit;
+
+        private Optional<DataRetentionState> dataRetention = Optional.empty();
 
         private Optional<RunUsage> usage = Optional.empty();
 
@@ -526,6 +571,8 @@ public final class ParseRun {
             metrics(other.getMetrics());
             config(other.getConfig());
             usage(other.getUsage());
+            dataRetention(other.getDataRetention());
+            cacheHit(other.getCacheHit());
             return this;
         }
 
@@ -562,6 +609,7 @@ public final class ParseRun {
          * <li><code>&quot;PROCESSING&quot;</code> - The file is still being processed</li>
          * <li><code>&quot;PROCESSED&quot;</code> - The file was successfully processed</li>
          * <li><code>&quot;FAILED&quot;</code> - The processing failed (see <code>failureReason</code> for details)</li>
+         * <li><code>&quot;CANCELLED&quot;</code> - The run was cancelled with <code>POST /parse_runs/{id}/cancel</code></li>
          * </ul>
          * <p>The status of the parse run:</p>
          * <ul>
@@ -569,6 +617,7 @@ public final class ParseRun {
          * <li><code>&quot;PROCESSING&quot;</code> - The file is still being processed</li>
          * <li><code>&quot;PROCESSED&quot;</code> - The file was successfully processed</li>
          * <li><code>&quot;FAILED&quot;</code> - The processing failed (see <code>failureReason</code> for details)</li>
+         * <li><code>&quot;CANCELLED&quot;</code> - The run was cancelled with <code>POST /parse_runs/{id}/cancel</code></li>
          * </ul>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -586,8 +635,35 @@ public final class ParseRun {
          */
         @java.lang.Override
         @JsonSetter("config")
-        public _FinalStage config(@NotNull ParseConfig config) {
+        public CacheHitStage config(@NotNull ParseConfig config) {
             this.config = Objects.requireNonNull(config, "config must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Whether this run reused cached parsed output. Read after the run completes.
+         * Cache hits consume zero parsing credits. This is false when output was not reused.</p>
+         * <p>Whether this run reused cached parsed output. Read after the run completes.
+         * Cache hits consume zero parsing credits. This is false when output was not reused.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("cacheHit")
+        public _FinalStage cacheHit(boolean cacheHit) {
+            this.cacheHit = cacheHit;
+            return this;
+        }
+
+        @java.lang.Override
+        public _FinalStage dataRetention(DataRetentionState dataRetention) {
+            this.dataRetention = Optional.ofNullable(dataRetention);
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter(value = "dataRetention", nulls = Nulls.SKIP)
+        public _FinalStage dataRetention(Optional<DataRetentionState> dataRetention) {
+            this.dataRetention = dataRetention;
             return this;
         }
 
@@ -975,6 +1051,8 @@ public final class ParseRun {
                     metrics,
                     config,
                     usage,
+                    dataRetention,
+                    cacheHit,
                     additionalProperties);
         }
     }

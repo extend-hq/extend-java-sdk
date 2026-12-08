@@ -9,6 +9,8 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public final class ParseRunStatusEnum {
     public static final ParseRunStatusEnum PROCESSING = new ParseRunStatusEnum(Value.PROCESSING, "PROCESSING");
 
+    public static final ParseRunStatusEnum CANCELLED = new ParseRunStatusEnum(Value.CANCELLED, "CANCELLED");
+
     public static final ParseRunStatusEnum PROCESSED = new ParseRunStatusEnum(Value.PROCESSED, "PROCESSED");
 
     public static final ParseRunStatusEnum PENDING = new ParseRunStatusEnum(Value.PENDING, "PENDING");
@@ -49,6 +51,8 @@ public final class ParseRunStatusEnum {
         switch (value) {
             case PROCESSING:
                 return visitor.visitProcessing();
+            case CANCELLED:
+                return visitor.visitCancelled();
             case PROCESSED:
                 return visitor.visitProcessed();
             case PENDING:
@@ -66,6 +70,8 @@ public final class ParseRunStatusEnum {
         switch (value) {
             case "PROCESSING":
                 return PROCESSING;
+            case "CANCELLED":
+                return CANCELLED;
             case "PROCESSED":
                 return PROCESSED;
             case "PENDING":
@@ -86,6 +92,8 @@ public final class ParseRunStatusEnum {
 
         FAILED,
 
+        CANCELLED,
+
         UNKNOWN
     }
 
@@ -97,6 +105,8 @@ public final class ParseRunStatusEnum {
         T visitProcessed();
 
         T visitFailed();
+
+        T visitCancelled();
 
         T visitUnknown(String unknownType);
     }

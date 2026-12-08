@@ -40,6 +40,10 @@ public final class Block {
 
     private final Optional<BlockSource> source;
 
+    private final Optional<WordBlockSource> wordSource;
+
+    private final Optional<PresentationBlockSource> presentationSource;
+
     private final Optional<List<Block>> children;
 
     private final Map<String, Object> additionalProperties;
@@ -54,6 +58,8 @@ public final class Block {
             Optional<List<BlockPolygonItem>> polygon,
             Optional<BoundingBox> boundingBox,
             Optional<BlockSource> source,
+            Optional<WordBlockSource> wordSource,
+            Optional<PresentationBlockSource> presentationSource,
             Optional<List<Block>> children,
             Map<String, Object> additionalProperties) {
         this.id = id;
@@ -65,6 +71,8 @@ public final class Block {
         this.polygon = polygon;
         this.boundingBox = boundingBox;
         this.source = source;
+        this.wordSource = wordSource;
+        this.presentationSource = presentationSource;
         this.children = children;
         this.additionalProperties = additionalProperties;
     }
@@ -109,6 +117,8 @@ public final class Block {
      * <li><code>&quot;formula&quot;</code> - Mathematical formulas and equations</li>
      * <li><code>&quot;header&quot;</code> - Page headers</li>
      * <li><code>&quot;footer&quot;</code> - Page footers</li>
+     * <li><code>&quot;watermark&quot;</code> - Watermarks. Native Word parsing only.</li>
+     * <li><code>&quot;legend&quot;</code> - Figure and table captions. Native Word parsing only.</li>
      * </ul>
      */
     @JsonProperty("type")
@@ -141,7 +151,7 @@ public final class Block {
     }
 
     /**
-     * @return An array of points defining the polygon that bounds the block. Omitted on blocks that carry a <code>source</code> anchor.
+     * @return An array of points defining the polygon that bounds the block. Omitted on blocks that carry a <code>source</code>, <code>wordSource</code>, or <code>presentationSource</code> anchor.
      */
     @JsonProperty("polygon")
     public Optional<List<BlockPolygonItem>> getPolygon() {
@@ -149,7 +159,7 @@ public final class Block {
     }
 
     /**
-     * @return A simplified bounding box for the block. Omitted on blocks that carry a <code>source</code> anchor.
+     * @return A simplified bounding box for the block. Omitted on blocks that carry a <code>source</code>, <code>wordSource</code>, or <code>presentationSource</code> anchor.
      */
     @JsonProperty("boundingBox")
     public Optional<BoundingBox> getBoundingBox() {
@@ -162,6 +172,22 @@ public final class Block {
     @JsonProperty("source")
     public Optional<BlockSource> getSource() {
         return source;
+    }
+
+    /**
+     * @return Where this block came from in the uploaded Word file. Replaces <code>polygon</code>/<code>boundingBox</code>. Only set when the file is parsed natively with <code>advancedOptions.requireOnlyNative</code> including <code>word</code>.
+     */
+    @JsonProperty("wordSource")
+    public Optional<WordBlockSource> getWordSource() {
+        return wordSource;
+    }
+
+    /**
+     * @return Where this block came from in the uploaded PowerPoint file. Replaces <code>polygon</code>/<code>boundingBox</code>. Only set when the file is parsed natively with <code>advancedOptions.requireOnlyNative</code> including <code>powerpoint</code>.
+     */
+    @JsonProperty("presentationSource")
+    public Optional<PresentationBlockSource> getPresentationSource() {
+        return presentationSource;
     }
 
     /**
@@ -193,6 +219,8 @@ public final class Block {
                 && polygon.equals(other.polygon)
                 && boundingBox.equals(other.boundingBox)
                 && source.equals(other.source)
+                && wordSource.equals(other.wordSource)
+                && presentationSource.equals(other.presentationSource)
                 && children.equals(other.children);
     }
 
@@ -208,6 +236,8 @@ public final class Block {
                 this.polygon,
                 this.boundingBox,
                 this.source,
+                this.wordSource,
+                this.presentationSource,
                 this.children);
     }
 
@@ -246,6 +276,8 @@ public final class Block {
          * <li><code>&quot;formula&quot;</code> - Mathematical formulas and equations</li>
          * <li><code>&quot;header&quot;</code> - Page headers</li>
          * <li><code>&quot;footer&quot;</code> - Page footers</li>
+         * <li><code>&quot;watermark&quot;</code> - Watermarks. Native Word parsing only.</li>
+         * <li><code>&quot;legend&quot;</code> - Figure and table captions. Native Word parsing only.</li>
          * </ul>
          */
         ContentStage type(@NotNull BlockType type);
@@ -283,14 +315,14 @@ public final class Block {
         _FinalStage parentBlockId(String parentBlockId);
 
         /**
-         * <p>An array of points defining the polygon that bounds the block. Omitted on blocks that carry a <code>source</code> anchor.</p>
+         * <p>An array of points defining the polygon that bounds the block. Omitted on blocks that carry a <code>source</code>, <code>wordSource</code>, or <code>presentationSource</code> anchor.</p>
          */
         _FinalStage polygon(Optional<List<BlockPolygonItem>> polygon);
 
         _FinalStage polygon(List<BlockPolygonItem> polygon);
 
         /**
-         * <p>A simplified bounding box for the block. Omitted on blocks that carry a <code>source</code> anchor.</p>
+         * <p>A simplified bounding box for the block. Omitted on blocks that carry a <code>source</code>, <code>wordSource</code>, or <code>presentationSource</code> anchor.</p>
          */
         _FinalStage boundingBox(Optional<BoundingBox> boundingBox);
 
@@ -302,6 +334,20 @@ public final class Block {
         _FinalStage source(Optional<BlockSource> source);
 
         _FinalStage source(BlockSource source);
+
+        /**
+         * <p>Where this block came from in the uploaded Word file. Replaces <code>polygon</code>/<code>boundingBox</code>. Only set when the file is parsed natively with <code>advancedOptions.requireOnlyNative</code> including <code>word</code>.</p>
+         */
+        _FinalStage wordSource(Optional<WordBlockSource> wordSource);
+
+        _FinalStage wordSource(WordBlockSource wordSource);
+
+        /**
+         * <p>Where this block came from in the uploaded PowerPoint file. Replaces <code>polygon</code>/<code>boundingBox</code>. Only set when the file is parsed natively with <code>advancedOptions.requireOnlyNative</code> including <code>powerpoint</code>.</p>
+         */
+        _FinalStage presentationSource(Optional<PresentationBlockSource> presentationSource);
+
+        _FinalStage presentationSource(PresentationBlockSource presentationSource);
 
         /**
          * <p>An array of child blocks. For example, a table block may contain table cell blocks as children when <code>blockOptions.tables.cellBlocksEnabled</code> is set to true.</p>
@@ -325,6 +371,10 @@ public final class Block {
         private BlockMetadata metadata;
 
         private Optional<List<Block>> children = Optional.empty();
+
+        private Optional<PresentationBlockSource> presentationSource = Optional.empty();
+
+        private Optional<WordBlockSource> wordSource = Optional.empty();
 
         private Optional<BlockSource> source = Optional.empty();
 
@@ -350,6 +400,8 @@ public final class Block {
             polygon(other.getPolygon());
             boundingBox(other.getBoundingBox());
             source(other.getSource());
+            wordSource(other.getWordSource());
+            presentationSource(other.getPresentationSource());
             children(other.getChildren());
             return this;
         }
@@ -382,6 +434,8 @@ public final class Block {
          * <li><code>&quot;formula&quot;</code> - Mathematical formulas and equations</li>
          * <li><code>&quot;header&quot;</code> - Page headers</li>
          * <li><code>&quot;footer&quot;</code> - Page footers</li>
+         * <li><code>&quot;watermark&quot;</code> - Watermarks. Native Word parsing only.</li>
+         * <li><code>&quot;legend&quot;</code> - Figure and table captions. Native Word parsing only.</li>
          * </ul>
          * <p>The type of block:</p>
          * <ul>
@@ -398,6 +452,8 @@ public final class Block {
          * <li><code>&quot;formula&quot;</code> - Mathematical formulas and equations</li>
          * <li><code>&quot;header&quot;</code> - Page headers</li>
          * <li><code>&quot;footer&quot;</code> - Page footers</li>
+         * <li><code>&quot;watermark&quot;</code> - Watermarks. Native Word parsing only.</li>
+         * <li><code>&quot;legend&quot;</code> - Figure and table captions. Native Word parsing only.</li>
          * </ul>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -465,6 +521,46 @@ public final class Block {
         }
 
         /**
+         * <p>Where this block came from in the uploaded PowerPoint file. Replaces <code>polygon</code>/<code>boundingBox</code>. Only set when the file is parsed natively with <code>advancedOptions.requireOnlyNative</code> including <code>powerpoint</code>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage presentationSource(PresentationBlockSource presentationSource) {
+            this.presentationSource = Optional.ofNullable(presentationSource);
+            return this;
+        }
+
+        /**
+         * <p>Where this block came from in the uploaded PowerPoint file. Replaces <code>polygon</code>/<code>boundingBox</code>. Only set when the file is parsed natively with <code>advancedOptions.requireOnlyNative</code> including <code>powerpoint</code>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "presentationSource", nulls = Nulls.SKIP)
+        public _FinalStage presentationSource(Optional<PresentationBlockSource> presentationSource) {
+            this.presentationSource = presentationSource;
+            return this;
+        }
+
+        /**
+         * <p>Where this block came from in the uploaded Word file. Replaces <code>polygon</code>/<code>boundingBox</code>. Only set when the file is parsed natively with <code>advancedOptions.requireOnlyNative</code> including <code>word</code>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage wordSource(WordBlockSource wordSource) {
+            this.wordSource = Optional.ofNullable(wordSource);
+            return this;
+        }
+
+        /**
+         * <p>Where this block came from in the uploaded Word file. Replaces <code>polygon</code>/<code>boundingBox</code>. Only set when the file is parsed natively with <code>advancedOptions.requireOnlyNative</code> including <code>word</code>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "wordSource", nulls = Nulls.SKIP)
+        public _FinalStage wordSource(Optional<WordBlockSource> wordSource) {
+            this.wordSource = wordSource;
+            return this;
+        }
+
+        /**
          * <p>The byte range this block came from in the uploaded file, measured in the encoding reported by <code>output.metadata.sourceEncoding</code>. Replaces <code>polygon</code>/<code>boundingBox</code>. Only set for HTML input when <code>advancedOptions.htmlSourceAnchors</code> is enabled.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -485,7 +581,7 @@ public final class Block {
         }
 
         /**
-         * <p>A simplified bounding box for the block. Omitted on blocks that carry a <code>source</code> anchor.</p>
+         * <p>A simplified bounding box for the block. Omitted on blocks that carry a <code>source</code>, <code>wordSource</code>, or <code>presentationSource</code> anchor.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -495,7 +591,7 @@ public final class Block {
         }
 
         /**
-         * <p>A simplified bounding box for the block. Omitted on blocks that carry a <code>source</code> anchor.</p>
+         * <p>A simplified bounding box for the block. Omitted on blocks that carry a <code>source</code>, <code>wordSource</code>, or <code>presentationSource</code> anchor.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "boundingBox", nulls = Nulls.SKIP)
@@ -505,7 +601,7 @@ public final class Block {
         }
 
         /**
-         * <p>An array of points defining the polygon that bounds the block. Omitted on blocks that carry a <code>source</code> anchor.</p>
+         * <p>An array of points defining the polygon that bounds the block. Omitted on blocks that carry a <code>source</code>, <code>wordSource</code>, or <code>presentationSource</code> anchor.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -515,7 +611,7 @@ public final class Block {
         }
 
         /**
-         * <p>An array of points defining the polygon that bounds the block. Omitted on blocks that carry a <code>source</code> anchor.</p>
+         * <p>An array of points defining the polygon that bounds the block. Omitted on blocks that carry a <code>source</code>, <code>wordSource</code>, or <code>presentationSource</code> anchor.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "polygon", nulls = Nulls.SKIP)
@@ -556,6 +652,8 @@ public final class Block {
                     polygon,
                     boundingBox,
                     source,
+                    wordSource,
+                    presentationSource,
                     children,
                     additionalProperties);
         }

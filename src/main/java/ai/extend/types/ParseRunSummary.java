@@ -43,9 +43,13 @@ public final class ParseRunSummary {
 
     private final Optional<RunUsageSummary> usage;
 
+    private final Optional<DataRetentionState> dataRetention;
+
     private final OffsetDateTime createdAt;
 
     private final OffsetDateTime updatedAt;
+
+    private final boolean cacheHit;
 
     private final Map<String, Object> additionalProperties;
 
@@ -59,8 +63,10 @@ public final class ParseRunSummary {
             Optional<Map<String, Object>> metadata,
             Optional<ParseRunSummaryMetrics> metrics,
             Optional<RunUsageSummary> usage,
+            Optional<DataRetentionState> dataRetention,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
+            boolean cacheHit,
             Map<String, Object> additionalProperties) {
         this.id = id;
         this.batchId = batchId;
@@ -71,8 +77,10 @@ public final class ParseRunSummary {
         this.metadata = metadata;
         this.metrics = metrics;
         this.usage = usage;
+        this.dataRetention = dataRetention;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.cacheHit = cacheHit;
         this.additionalProperties = additionalProperties;
     }
 
@@ -121,6 +129,7 @@ public final class ParseRunSummary {
      * <li><code>&quot;PROCESSING&quot;</code> - The file is still being processed</li>
      * <li><code>&quot;PROCESSED&quot;</code> - The file was successfully processed</li>
      * <li><code>&quot;FAILED&quot;</code> - The processing failed (see <code>failureReason</code> for details)</li>
+     * <li><code>&quot;CANCELLED&quot;</code> - The run was cancelled with <code>POST /parse_runs/{id}/cancel</code></li>
      * </ul>
      */
     @JsonProperty("status")
@@ -206,6 +215,11 @@ public final class ParseRunSummary {
         return usage;
     }
 
+    @JsonProperty("dataRetention")
+    public Optional<DataRetentionState> getDataRetention() {
+        return dataRetention;
+    }
+
     @JsonProperty("createdAt")
     public OffsetDateTime getCreatedAt() {
         return createdAt;
@@ -214,6 +228,15 @@ public final class ParseRunSummary {
     @JsonProperty("updatedAt")
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    /**
+     * @return Whether this run reused cached parsed output. Read after the run completes.
+     * Cache hits consume zero parsing credits. This is false when output was not reused.
+     */
+    @JsonProperty("cacheHit")
+    public boolean getCacheHit() {
+        return cacheHit;
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
@@ -273,8 +296,10 @@ public final class ParseRunSummary {
                 && metadata.equals(other.metadata)
                 && metrics.equals(other.metrics)
                 && usage.equals(other.usage)
+                && dataRetention.equals(other.dataRetention)
                 && createdAt.equals(other.createdAt)
-                && updatedAt.equals(other.updatedAt);
+                && updatedAt.equals(other.updatedAt)
+                && cacheHit == other.cacheHit;
     }
 
     @java.lang.Override
@@ -289,8 +314,10 @@ public final class ParseRunSummary {
                 this.metadata,
                 this.metrics,
                 this.usage,
+                this.dataRetention,
                 this.createdAt,
-                this.updatedAt);
+                this.updatedAt,
+                this.cacheHit);
     }
 
     @java.lang.Override
@@ -327,6 +354,7 @@ public final class ParseRunSummary {
          * <li><code>&quot;PROCESSING&quot;</code> - The file is still being processed</li>
          * <li><code>&quot;PROCESSED&quot;</code> - The file was successfully processed</li>
          * <li><code>&quot;FAILED&quot;</code> - The processing failed (see <code>failureReason</code> for details)</li>
+         * <li><code>&quot;CANCELLED&quot;</code> - The run was cancelled with <code>POST /parse_runs/{id}/cancel</code></li>
          * </ul>
          */
         CreatedAtStage status(@NotNull ParseRunSummaryStatus status);
@@ -337,7 +365,15 @@ public final class ParseRunSummary {
     }
 
     public interface UpdatedAtStage {
-        _FinalStage updatedAt(@NotNull OffsetDateTime updatedAt);
+        CacheHitStage updatedAt(@NotNull OffsetDateTime updatedAt);
+    }
+
+    public interface CacheHitStage {
+        /**
+         * <p>Whether this run reused cached parsed output. Read after the run completes.
+         * Cache hits consume zero parsing credits. This is false when output was not reused.</p>
+         */
+        _FinalStage cacheHit(boolean cacheHit);
     }
 
     public interface _FinalStage {
@@ -421,11 +457,15 @@ public final class ParseRunSummary {
         _FinalStage usage(RunUsageSummary usage);
 
         _FinalStage usage(Nullable<RunUsageSummary> usage);
+
+        _FinalStage dataRetention(Optional<DataRetentionState> dataRetention);
+
+        _FinalStage dataRetention(DataRetentionState dataRetention);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder
-            implements IdStage, FileStage, StatusStage, CreatedAtStage, UpdatedAtStage, _FinalStage {
+            implements IdStage, FileStage, StatusStage, CreatedAtStage, UpdatedAtStage, CacheHitStage, _FinalStage {
         private String id;
 
         private FileSummary file;
@@ -435,6 +475,10 @@ public final class ParseRunSummary {
         private OffsetDateTime createdAt;
 
         private OffsetDateTime updatedAt;
+
+        private boolean cacheHit;
+
+        private Optional<DataRetentionState> dataRetention = Optional.empty();
 
         private Optional<RunUsageSummary> usage = Optional.empty();
 
@@ -464,8 +508,10 @@ public final class ParseRunSummary {
             metadata(other.getMetadata());
             metrics(other.getMetrics());
             usage(other.getUsage());
+            dataRetention(other.getDataRetention());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
+            cacheHit(other.getCacheHit());
             return this;
         }
 
@@ -502,6 +548,7 @@ public final class ParseRunSummary {
          * <li><code>&quot;PROCESSING&quot;</code> - The file is still being processed</li>
          * <li><code>&quot;PROCESSED&quot;</code> - The file was successfully processed</li>
          * <li><code>&quot;FAILED&quot;</code> - The processing failed (see <code>failureReason</code> for details)</li>
+         * <li><code>&quot;CANCELLED&quot;</code> - The run was cancelled with <code>POST /parse_runs/{id}/cancel</code></li>
          * </ul>
          * <p>The status of the parse run:</p>
          * <ul>
@@ -509,6 +556,7 @@ public final class ParseRunSummary {
          * <li><code>&quot;PROCESSING&quot;</code> - The file is still being processed</li>
          * <li><code>&quot;PROCESSED&quot;</code> - The file was successfully processed</li>
          * <li><code>&quot;FAILED&quot;</code> - The processing failed (see <code>failureReason</code> for details)</li>
+         * <li><code>&quot;CANCELLED&quot;</code> - The run was cancelled with <code>POST /parse_runs/{id}/cancel</code></li>
          * </ul>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -528,8 +576,35 @@ public final class ParseRunSummary {
 
         @java.lang.Override
         @JsonSetter("updatedAt")
-        public _FinalStage updatedAt(@NotNull OffsetDateTime updatedAt) {
+        public CacheHitStage updatedAt(@NotNull OffsetDateTime updatedAt) {
             this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Whether this run reused cached parsed output. Read after the run completes.
+         * Cache hits consume zero parsing credits. This is false when output was not reused.</p>
+         * <p>Whether this run reused cached parsed output. Read after the run completes.
+         * Cache hits consume zero parsing credits. This is false when output was not reused.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("cacheHit")
+        public _FinalStage cacheHit(boolean cacheHit) {
+            this.cacheHit = cacheHit;
+            return this;
+        }
+
+        @java.lang.Override
+        public _FinalStage dataRetention(DataRetentionState dataRetention) {
+            this.dataRetention = Optional.ofNullable(dataRetention);
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter(value = "dataRetention", nulls = Nulls.SKIP)
+        public _FinalStage dataRetention(Optional<DataRetentionState> dataRetention) {
+            this.dataRetention = dataRetention;
             return this;
         }
 
@@ -836,8 +911,10 @@ public final class ParseRunSummary {
                     metadata,
                     metrics,
                     usage,
+                    dataRetention,
                     createdAt,
                     updatedAt,
+                    cacheHit,
                     additionalProperties);
         }
     }

@@ -39,6 +39,8 @@ public final class File {
 
     private final FileMetadata metadata;
 
+    private final Optional<DataRetentionState> dataRetention;
+
     private final OffsetDateTime createdAt;
 
     private final OffsetDateTime updatedAt;
@@ -53,6 +55,7 @@ public final class File {
             Optional<String> parentFileId,
             Optional<FileContents> contents,
             FileMetadata metadata,
+            Optional<DataRetentionState> dataRetention,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
             Map<String, Object> additionalProperties) {
@@ -63,6 +66,7 @@ public final class File {
         this.parentFileId = parentFileId;
         this.contents = contents;
         this.metadata = metadata;
+        this.dataRetention = dataRetention;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.additionalProperties = additionalProperties;
@@ -148,6 +152,11 @@ public final class File {
         return metadata;
     }
 
+    @JsonProperty("dataRetention")
+    public Optional<DataRetentionState> getDataRetention() {
+        return dataRetention;
+    }
+
     @JsonProperty("createdAt")
     public OffsetDateTime getCreatedAt() {
         return createdAt;
@@ -201,6 +210,7 @@ public final class File {
                 && parentFileId.equals(other.parentFileId)
                 && contents.equals(other.contents)
                 && metadata.equals(other.metadata)
+                && dataRetention.equals(other.dataRetention)
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt);
     }
@@ -215,6 +225,7 @@ public final class File {
                 this.parentFileId,
                 this.contents,
                 this.metadata,
+                this.dataRetention,
                 this.createdAt,
                 this.updatedAt);
     }
@@ -301,6 +312,10 @@ public final class File {
         _FinalStage contents(FileContents contents);
 
         _FinalStage contents(Nullable<FileContents> contents);
+
+        _FinalStage dataRetention(Optional<DataRetentionState> dataRetention);
+
+        _FinalStage dataRetention(DataRetentionState dataRetention);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -315,6 +330,8 @@ public final class File {
         private OffsetDateTime createdAt;
 
         private OffsetDateTime updatedAt;
+
+        private Optional<DataRetentionState> dataRetention = Optional.empty();
 
         private Optional<FileContents> contents = Optional.empty();
 
@@ -338,6 +355,7 @@ public final class File {
             parentFileId(other.getParentFileId());
             contents(other.getContents());
             metadata(other.getMetadata());
+            dataRetention(other.getDataRetention());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
             return this;
@@ -389,6 +407,19 @@ public final class File {
         @JsonSetter("updatedAt")
         public _FinalStage updatedAt(@NotNull OffsetDateTime updatedAt) {
             this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
+            return this;
+        }
+
+        @java.lang.Override
+        public _FinalStage dataRetention(DataRetentionState dataRetention) {
+            this.dataRetention = Optional.ofNullable(dataRetention);
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter(value = "dataRetention", nulls = Nulls.SKIP)
+        public _FinalStage dataRetention(Optional<DataRetentionState> dataRetention) {
+            this.dataRetention = dataRetention;
             return this;
         }
 
@@ -561,6 +592,7 @@ public final class File {
                     parentFileId,
                     contents,
                     metadata,
+                    dataRetention,
                     createdAt,
                     updatedAt,
                     additionalProperties);

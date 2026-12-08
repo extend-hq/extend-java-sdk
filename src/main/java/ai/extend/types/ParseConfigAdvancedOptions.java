@@ -47,6 +47,8 @@ public final class ParseConfigAdvancedOptions {
 
     private final Optional<Boolean> alwaysConvertToPdf;
 
+    private final Optional<List<ParseConfigAdvancedOptionsRequireOnlyNativeItem>> requireOnlyNative;
+
     private final Optional<Boolean> htmlSourceAnchors;
 
     private final Optional<Boolean> returnSourceNodes;
@@ -73,6 +75,7 @@ public final class ParseConfigAdvancedOptions {
             Optional<Boolean> embedOcrInPdf,
             Optional<ParseConfigAdvancedOptionsReturnOcr> returnOcr,
             Optional<Boolean> alwaysConvertToPdf,
+            Optional<List<ParseConfigAdvancedOptionsRequireOnlyNativeItem>> requireOnlyNative,
             Optional<Boolean> htmlSourceAnchors,
             Optional<Boolean> returnSourceNodes,
             Optional<ParseConfigAdvancedOptionsEnrichmentFormat> enrichmentFormat,
@@ -92,6 +95,7 @@ public final class ParseConfigAdvancedOptions {
         this.embedOcrInPdf = embedOcrInPdf;
         this.returnOcr = returnOcr;
         this.alwaysConvertToPdf = alwaysConvertToPdf;
+        this.requireOnlyNative = requireOnlyNative;
         this.htmlSourceAnchors = htmlSourceAnchors;
         this.returnSourceNodes = returnSourceNodes;
         this.enrichmentFormat = enrichmentFormat;
@@ -206,11 +210,26 @@ public final class ParseConfigAdvancedOptions {
     }
 
     /**
-     * @return Whether to convert supported file types (images, Word documents, PowerPoint, Excel, HTML) to PDF before parsing. This can improve parsing quality for some file types and ensures spatial output with bounding boxes. Cannot be combined with <code>htmlSourceAnchors</code>.
+     * @return Whether to convert supported file types (images, Word documents, PowerPoint, Excel, HTML) to PDF before parsing. This can improve parsing quality for some file types and ensures spatial output with bounding boxes. Cannot be combined with <code>htmlSourceAnchors</code>. Takes precedence over <code>requireOnlyNative</code>.
      */
     @JsonProperty("alwaysConvertToPdf")
     public Optional<Boolean> getAlwaysConvertToPdf() {
         return alwaysConvertToPdf;
+    }
+
+    /**
+     * @return Office formats to parse natively from the source file instead of converting to PDF first. Word and PowerPoint files are converted to PDF by default.
+     * <ul>
+     * <li><code>word</code>: <code>.docx</code>, <code>.docm</code>, <code>.dotx</code>, <code>.dotm</code>, <code>.doc</code>, and <code>.dot</code> files.</li>
+     * <li><code>powerpoint</code>: <code>.pptx</code> and <code>.ppt</code> files.</li>
+     * </ul>
+     * <p>Natively parsed blocks carry a <code>wordSource</code> or <code>presentationSource</code> object that points back into the source file, in place of <code>polygon</code> and <code>boundingBox</code>, and <code>output.metadata</code> includes a <code>word</code> or <code>presentation</code> object. Word comments are always returned; Word tracked changes are returned when <code>formattingDetection</code> includes <code>change_tracking</code>. With <code>returnOcr.words</code> or <code>returnOcr.lines</code>, word and line ranges are returned on each block's source object rather than under <code>output.ocr</code>.</p>
+     * <p>Ignored when <code>alwaysConvertToPdf</code> is <code>true</code>. Runs that set <code>pageRanges</code> on a natively parsed file fail with <code>INVALID_CONFIG_OPTIONS</code>. Other file types are unaffected.</p>
+     * <p>See <a href="https://docs.extend.ai/2026-02-09/parsing/response-format#native-word-and-powerpoint-parsing">Native Word and PowerPoint parsing</a> for the response shape.</p>
+     */
+    @JsonProperty("requireOnlyNative")
+    public Optional<List<ParseConfigAdvancedOptionsRequireOnlyNativeItem>> getRequireOnlyNative() {
+        return requireOnlyNative;
     }
 
     /**
@@ -290,6 +309,7 @@ public final class ParseConfigAdvancedOptions {
                 && embedOcrInPdf.equals(other.embedOcrInPdf)
                 && returnOcr.equals(other.returnOcr)
                 && alwaysConvertToPdf.equals(other.alwaysConvertToPdf)
+                && requireOnlyNative.equals(other.requireOnlyNative)
                 && htmlSourceAnchors.equals(other.htmlSourceAnchors)
                 && returnSourceNodes.equals(other.returnSourceNodes)
                 && enrichmentFormat.equals(other.enrichmentFormat)
@@ -313,6 +333,7 @@ public final class ParseConfigAdvancedOptions {
                 this.embedOcrInPdf,
                 this.returnOcr,
                 this.alwaysConvertToPdf,
+                this.requireOnlyNative,
                 this.htmlSourceAnchors,
                 this.returnSourceNodes,
                 this.enrichmentFormat,
@@ -357,6 +378,8 @@ public final class ParseConfigAdvancedOptions {
 
         private Optional<Boolean> alwaysConvertToPdf = Optional.empty();
 
+        private Optional<List<ParseConfigAdvancedOptionsRequireOnlyNativeItem>> requireOnlyNative = Optional.empty();
+
         private Optional<Boolean> htmlSourceAnchors = Optional.empty();
 
         private Optional<Boolean> returnSourceNodes = Optional.empty();
@@ -387,6 +410,7 @@ public final class ParseConfigAdvancedOptions {
             embedOcrInPdf(other.getEmbedOcrInPdf());
             returnOcr(other.getReturnOcr());
             alwaysConvertToPdf(other.getAlwaysConvertToPdf());
+            requireOnlyNative(other.getRequireOnlyNative());
             htmlSourceAnchors(other.getHtmlSourceAnchors());
             returnSourceNodes(other.getReturnSourceNodes());
             enrichmentFormat(other.getEnrichmentFormat());
@@ -574,7 +598,7 @@ public final class ParseConfigAdvancedOptions {
         }
 
         /**
-         * <p>Whether to convert supported file types (images, Word documents, PowerPoint, Excel, HTML) to PDF before parsing. This can improve parsing quality for some file types and ensures spatial output with bounding boxes. Cannot be combined with <code>htmlSourceAnchors</code>.</p>
+         * <p>Whether to convert supported file types (images, Word documents, PowerPoint, Excel, HTML) to PDF before parsing. This can improve parsing quality for some file types and ensures spatial output with bounding boxes. Cannot be combined with <code>htmlSourceAnchors</code>. Takes precedence over <code>requireOnlyNative</code>.</p>
          */
         @JsonSetter(value = "alwaysConvertToPdf", nulls = Nulls.SKIP)
         public Builder alwaysConvertToPdf(Optional<Boolean> alwaysConvertToPdf) {
@@ -584,6 +608,28 @@ public final class ParseConfigAdvancedOptions {
 
         public Builder alwaysConvertToPdf(Boolean alwaysConvertToPdf) {
             this.alwaysConvertToPdf = Optional.ofNullable(alwaysConvertToPdf);
+            return this;
+        }
+
+        /**
+         * <p>Office formats to parse natively from the source file instead of converting to PDF first. Word and PowerPoint files are converted to PDF by default.</p>
+         * <ul>
+         * <li><code>word</code>: <code>.docx</code>, <code>.docm</code>, <code>.dotx</code>, <code>.dotm</code>, <code>.doc</code>, and <code>.dot</code> files.</li>
+         * <li><code>powerpoint</code>: <code>.pptx</code> and <code>.ppt</code> files.</li>
+         * </ul>
+         * <p>Natively parsed blocks carry a <code>wordSource</code> or <code>presentationSource</code> object that points back into the source file, in place of <code>polygon</code> and <code>boundingBox</code>, and <code>output.metadata</code> includes a <code>word</code> or <code>presentation</code> object. Word comments are always returned; Word tracked changes are returned when <code>formattingDetection</code> includes <code>change_tracking</code>. With <code>returnOcr.words</code> or <code>returnOcr.lines</code>, word and line ranges are returned on each block's source object rather than under <code>output.ocr</code>.</p>
+         * <p>Ignored when <code>alwaysConvertToPdf</code> is <code>true</code>. Runs that set <code>pageRanges</code> on a natively parsed file fail with <code>INVALID_CONFIG_OPTIONS</code>. Other file types are unaffected.</p>
+         * <p>See <a href="https://docs.extend.ai/2026-02-09/parsing/response-format#native-word-and-powerpoint-parsing">Native Word and PowerPoint parsing</a> for the response shape.</p>
+         */
+        @JsonSetter(value = "requireOnlyNative", nulls = Nulls.SKIP)
+        public Builder requireOnlyNative(
+                Optional<List<ParseConfigAdvancedOptionsRequireOnlyNativeItem>> requireOnlyNative) {
+            this.requireOnlyNative = requireOnlyNative;
+            return this;
+        }
+
+        public Builder requireOnlyNative(List<ParseConfigAdvancedOptionsRequireOnlyNativeItem> requireOnlyNative) {
+            this.requireOnlyNative = Optional.ofNullable(requireOnlyNative);
             return this;
         }
 
@@ -687,6 +733,7 @@ public final class ParseConfigAdvancedOptions {
                     embedOcrInPdf,
                     returnOcr,
                     alwaysConvertToPdf,
+                    requireOnlyNative,
                     htmlSourceAnchors,
                     returnSourceNodes,
                     enrichmentFormat,

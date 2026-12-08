@@ -50,7 +50,7 @@ public final class RunUsageBreakdownCharge {
     }
 
     /**
-     * @return Identifier for the billable cost driver. Base charges use the processor and tier (e.g. <code>extraction_performance</code>, <code>extraction_light</code>, <code>parse_light</code>); add-ons use the feature code (e.g. <code>review_agent</code>, <code>large_array_max_context</code>, <code>extraction_schema_groups</code>, <code>priority_parsing</code>, <code>agentic_text_correction</code>, <code>advanced_excel_parsing</code>); <code>agent_usage</code> is an Operator overage for unusually high effort relative to document size.
+     * @return Identifier for the billable cost driver. Base charges use the processor and tier (e.g. <code>extraction_performance</code>, <code>extraction_light</code>, <code>parse_light</code>); add-ons use the feature code (e.g. <code>review_agent</code>, <code>large_array_max_context</code>, <code>extraction_schema_groups</code>, <code>agentic_text_correction</code>, <code>advanced_excel_parsing</code>); <code>agent_usage</code> is an Operator overage for unusually high effort relative to document size.
      */
     @JsonProperty("product")
     public String getProduct() {
@@ -124,7 +124,7 @@ public final class RunUsageBreakdownCharge {
 
     public interface ProductStage {
         /**
-         * <p>Identifier for the billable cost driver. Base charges use the processor and tier (e.g. <code>extraction_performance</code>, <code>extraction_light</code>, <code>parse_light</code>); add-ons use the feature code (e.g. <code>review_agent</code>, <code>large_array_max_context</code>, <code>extraction_schema_groups</code>, <code>priority_parsing</code>, <code>agentic_text_correction</code>, <code>advanced_excel_parsing</code>); <code>agent_usage</code> is an Operator overage for unusually high effort relative to document size.</p>
+         * <p>Identifier for the billable cost driver. Base charges use the processor and tier (e.g. <code>extraction_performance</code>, <code>extraction_light</code>, <code>parse_light</code>); add-ons use the feature code (e.g. <code>review_agent</code>, <code>large_array_max_context</code>, <code>extraction_schema_groups</code>, <code>agentic_text_correction</code>, <code>advanced_excel_parsing</code>); <code>agent_usage</code> is an Operator overage for unusually high effort relative to document size.</p>
          */
         UnitStage product(@NotNull String product);
 
@@ -191,8 +191,8 @@ public final class RunUsageBreakdownCharge {
         }
 
         /**
-         * <p>Identifier for the billable cost driver. Base charges use the processor and tier (e.g. <code>extraction_performance</code>, <code>extraction_light</code>, <code>parse_light</code>); add-ons use the feature code (e.g. <code>review_agent</code>, <code>large_array_max_context</code>, <code>extraction_schema_groups</code>, <code>priority_parsing</code>, <code>agentic_text_correction</code>, <code>advanced_excel_parsing</code>); <code>agent_usage</code> is an Operator overage for unusually high effort relative to document size.</p>
-         * <p>Identifier for the billable cost driver. Base charges use the processor and tier (e.g. <code>extraction_performance</code>, <code>extraction_light</code>, <code>parse_light</code>); add-ons use the feature code (e.g. <code>review_agent</code>, <code>large_array_max_context</code>, <code>extraction_schema_groups</code>, <code>priority_parsing</code>, <code>agentic_text_correction</code>, <code>advanced_excel_parsing</code>); <code>agent_usage</code> is an Operator overage for unusually high effort relative to document size.</p>
+         * <p>Identifier for the billable cost driver. Base charges use the processor and tier (e.g. <code>extraction_performance</code>, <code>extraction_light</code>, <code>parse_light</code>); add-ons use the feature code (e.g. <code>review_agent</code>, <code>large_array_max_context</code>, <code>extraction_schema_groups</code>, <code>agentic_text_correction</code>, <code>advanced_excel_parsing</code>); <code>agent_usage</code> is an Operator overage for unusually high effort relative to document size.</p>
+         * <p>Identifier for the billable cost driver. Base charges use the processor and tier (e.g. <code>extraction_performance</code>, <code>extraction_light</code>, <code>parse_light</code>); add-ons use the feature code (e.g. <code>review_agent</code>, <code>large_array_max_context</code>, <code>extraction_schema_groups</code>, <code>agentic_text_correction</code>, <code>advanced_excel_parsing</code>); <code>agent_usage</code> is an Operator overage for unusually high effort relative to document size.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

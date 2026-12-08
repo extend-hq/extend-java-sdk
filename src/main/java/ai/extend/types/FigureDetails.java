@@ -22,16 +22,28 @@ import java.util.Optional;
 public final class FigureDetails {
     private final Optional<String> imageUrl;
 
+    private final Optional<String> previewImageUrl;
+
     private final Optional<FigureDetailsFigureType> figureType;
+
+    private final Optional<String> modelUrl;
+
+    private final Optional<FigureDetailsModelScene> modelScene;
 
     private final Map<String, Object> additionalProperties;
 
     private FigureDetails(
             Optional<String> imageUrl,
+            Optional<String> previewImageUrl,
             Optional<FigureDetailsFigureType> figureType,
+            Optional<String> modelUrl,
+            Optional<FigureDetailsModelScene> modelScene,
             Map<String, Object> additionalProperties) {
         this.imageUrl = imageUrl;
+        this.previewImageUrl = previewImageUrl;
         this.figureType = figureType;
+        this.modelUrl = modelUrl;
+        this.modelScene = modelScene;
         this.additionalProperties = additionalProperties;
     }
 
@@ -44,11 +56,19 @@ public final class FigureDetails {
     }
 
     /**
-     * @return URL to the clipped/segmented figure image. Only set if the option <code>figureImageClippingEnabled</code> in the input is <code>true</code>, which it is by default.
+     * @return URL to the clipped/segmented figure image. Only set if the option <code>figureImageClippingEnabled</code> in the input is <code>true</code>, which it is by default. For native Word and PowerPoint parsing, the image embedded in the source file.
      */
     @JsonProperty("imageUrl")
     public Optional<String> getImageUrl() {
         return imageUrl;
+    }
+
+    /**
+     * @return URL to a rendered preview of the figure, for embedded images that browsers can't display directly, such as EMF or WMF metafiles. Native Word and PowerPoint parsing only.
+     */
+    @JsonProperty("previewImageUrl")
+    public Optional<String> getPreviewImageUrl() {
+        return previewImageUrl;
     }
 
     /**
@@ -59,11 +79,28 @@ public final class FigureDetails {
      * <li><code>diagram</code>: A schematic or diagram</li>
      * <li><code>logo</code>: A company or brand logo</li>
      * <li><code>other</code>: Any other type of figure</li>
+     * <li><code>model_3d</code>: A 3D model embedded in a Word document. Native Word parsing only; set regardless of figure classification.</li>
      * </ul>
      */
     @JsonProperty("figureType")
     public Optional<FigureDetailsFigureType> getFigureType() {
         return figureType;
+    }
+
+    /**
+     * @return URL to the 3D model embedded in the source document, as a binary glTF (<code>.glb</code>) file. Native Word parsing only; set when <code>figureType</code> is <code>model_3d</code>, in which case <code>imageUrl</code> and <code>previewImageUrl</code> are not set.
+     */
+    @JsonProperty("modelUrl")
+    public Optional<String> getModelUrl() {
+        return modelUrl;
+    }
+
+    /**
+     * @return How the 3D model is placed in the source document. Native Word parsing only; set when <code>figureType</code> is <code>model_3d</code>.
+     */
+    @JsonProperty("modelScene")
+    public Optional<FigureDetailsModelScene> getModelScene() {
+        return modelScene;
     }
 
     @java.lang.Override
@@ -78,12 +115,16 @@ public final class FigureDetails {
     }
 
     private boolean equalTo(FigureDetails other) {
-        return imageUrl.equals(other.imageUrl) && figureType.equals(other.figureType);
+        return imageUrl.equals(other.imageUrl)
+                && previewImageUrl.equals(other.previewImageUrl)
+                && figureType.equals(other.figureType)
+                && modelUrl.equals(other.modelUrl)
+                && modelScene.equals(other.modelScene);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.imageUrl, this.figureType);
+        return Objects.hash(this.imageUrl, this.previewImageUrl, this.figureType, this.modelUrl, this.modelScene);
     }
 
     @java.lang.Override
@@ -99,7 +140,13 @@ public final class FigureDetails {
     public static final class Builder {
         private Optional<String> imageUrl = Optional.empty();
 
+        private Optional<String> previewImageUrl = Optional.empty();
+
         private Optional<FigureDetailsFigureType> figureType = Optional.empty();
+
+        private Optional<String> modelUrl = Optional.empty();
+
+        private Optional<FigureDetailsModelScene> modelScene = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -108,12 +155,15 @@ public final class FigureDetails {
 
         public Builder from(FigureDetails other) {
             imageUrl(other.getImageUrl());
+            previewImageUrl(other.getPreviewImageUrl());
             figureType(other.getFigureType());
+            modelUrl(other.getModelUrl());
+            modelScene(other.getModelScene());
             return this;
         }
 
         /**
-         * <p>URL to the clipped/segmented figure image. Only set if the option <code>figureImageClippingEnabled</code> in the input is <code>true</code>, which it is by default.</p>
+         * <p>URL to the clipped/segmented figure image. Only set if the option <code>figureImageClippingEnabled</code> in the input is <code>true</code>, which it is by default. For native Word and PowerPoint parsing, the image embedded in the source file.</p>
          */
         @JsonSetter(value = "imageUrl", nulls = Nulls.SKIP)
         public Builder imageUrl(Optional<String> imageUrl) {
@@ -127,6 +177,20 @@ public final class FigureDetails {
         }
 
         /**
+         * <p>URL to a rendered preview of the figure, for embedded images that browsers can't display directly, such as EMF or WMF metafiles. Native Word and PowerPoint parsing only.</p>
+         */
+        @JsonSetter(value = "previewImageUrl", nulls = Nulls.SKIP)
+        public Builder previewImageUrl(Optional<String> previewImageUrl) {
+            this.previewImageUrl = previewImageUrl;
+            return this;
+        }
+
+        public Builder previewImageUrl(String previewImageUrl) {
+            this.previewImageUrl = Optional.ofNullable(previewImageUrl);
+            return this;
+        }
+
+        /**
          * <p>The refined type of figure - only set when figure classification and summarization is enabled. Possible values:</p>
          * <ul>
          * <li><code>image</code>: A photographic image</li>
@@ -134,6 +198,7 @@ public final class FigureDetails {
          * <li><code>diagram</code>: A schematic or diagram</li>
          * <li><code>logo</code>: A company or brand logo</li>
          * <li><code>other</code>: Any other type of figure</li>
+         * <li><code>model_3d</code>: A 3D model embedded in a Word document. Native Word parsing only; set regardless of figure classification.</li>
          * </ul>
          */
         @JsonSetter(value = "figureType", nulls = Nulls.SKIP)
@@ -147,8 +212,36 @@ public final class FigureDetails {
             return this;
         }
 
+        /**
+         * <p>URL to the 3D model embedded in the source document, as a binary glTF (<code>.glb</code>) file. Native Word parsing only; set when <code>figureType</code> is <code>model_3d</code>, in which case <code>imageUrl</code> and <code>previewImageUrl</code> are not set.</p>
+         */
+        @JsonSetter(value = "modelUrl", nulls = Nulls.SKIP)
+        public Builder modelUrl(Optional<String> modelUrl) {
+            this.modelUrl = modelUrl;
+            return this;
+        }
+
+        public Builder modelUrl(String modelUrl) {
+            this.modelUrl = Optional.ofNullable(modelUrl);
+            return this;
+        }
+
+        /**
+         * <p>How the 3D model is placed in the source document. Native Word parsing only; set when <code>figureType</code> is <code>model_3d</code>.</p>
+         */
+        @JsonSetter(value = "modelScene", nulls = Nulls.SKIP)
+        public Builder modelScene(Optional<FigureDetailsModelScene> modelScene) {
+            this.modelScene = modelScene;
+            return this;
+        }
+
+        public Builder modelScene(FigureDetailsModelScene modelScene) {
+            this.modelScene = Optional.ofNullable(modelScene);
+            return this;
+        }
+
         public FigureDetails build() {
-            return new FigureDetails(imageUrl, figureType, additionalProperties);
+            return new FigureDetails(imageUrl, previewImageUrl, figureType, modelUrl, modelScene, additionalProperties);
         }
     }
 }

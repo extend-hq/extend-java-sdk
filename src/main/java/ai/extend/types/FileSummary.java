@@ -24,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = FileSummary.Builder.class)
-public final class FileSummary {
+public final class FileSummary implements IFileSummary {
     private final String id;
 
     private final String name;
@@ -34,6 +34,8 @@ public final class FileSummary {
     private final Optional<String> parentFileId;
 
     private final FileMetadata metadata;
+
+    private final Optional<DataRetentionState> dataRetention;
 
     private final OffsetDateTime createdAt;
 
@@ -47,6 +49,7 @@ public final class FileSummary {
             Optional<FileType> type,
             Optional<String> parentFileId,
             FileMetadata metadata,
+            Optional<DataRetentionState> dataRetention,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
             Map<String, Object> additionalProperties) {
@@ -55,6 +58,7 @@ public final class FileSummary {
         this.type = type;
         this.parentFileId = parentFileId;
         this.metadata = metadata;
+        this.dataRetention = dataRetention;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.additionalProperties = additionalProperties;
@@ -64,6 +68,7 @@ public final class FileSummary {
      * @return The type of object. Will always be <code>&quot;file&quot;</code>.
      */
     @JsonProperty("object")
+    @java.lang.Override
     public String getObject() {
         return "file";
     }
@@ -73,6 +78,7 @@ public final class FileSummary {
      * <p>Example: <code>&quot;file_xK9mLPqRtN3vS8wF5hB2cQ&quot;</code></p>
      */
     @JsonProperty("id")
+    @java.lang.Override
     public String getId() {
         return id;
     }
@@ -82,6 +88,7 @@ public final class FileSummary {
      * <p>Example: <code>&quot;Invoices.pdf&quot;</code></p>
      */
     @JsonProperty("name")
+    @java.lang.Override
     public String getName() {
         return name;
     }
@@ -91,6 +98,7 @@ public final class FileSummary {
      * <p><strong>Availability:</strong> Present when the file type could be determined.</p>
      */
     @JsonIgnore
+    @java.lang.Override
     public Optional<FileType> getType() {
         if (type == null) {
             return Optional.empty();
@@ -103,6 +111,7 @@ public final class FileSummary {
      * <p><strong>Availability:</strong> Present for files created via a Splitter in a workflow.</p>
      */
     @JsonIgnore
+    @java.lang.Override
     public Optional<String> getParentFileId() {
         if (parentFileId == null) {
             return Optional.empty();
@@ -111,16 +120,25 @@ public final class FileSummary {
     }
 
     @JsonProperty("metadata")
+    @java.lang.Override
     public FileMetadata getMetadata() {
         return metadata;
     }
 
+    @JsonProperty("dataRetention")
+    @java.lang.Override
+    public Optional<DataRetentionState> getDataRetention() {
+        return dataRetention;
+    }
+
     @JsonProperty("createdAt")
+    @java.lang.Override
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
 
     @JsonProperty("updatedAt")
+    @java.lang.Override
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
     }
@@ -154,6 +172,7 @@ public final class FileSummary {
                 && type.equals(other.type)
                 && parentFileId.equals(other.parentFileId)
                 && metadata.equals(other.metadata)
+                && dataRetention.equals(other.dataRetention)
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt);
     }
@@ -161,7 +180,14 @@ public final class FileSummary {
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.id, this.name, this.type, this.parentFileId, this.metadata, this.createdAt, this.updatedAt);
+                this.id,
+                this.name,
+                this.type,
+                this.parentFileId,
+                this.metadata,
+                this.dataRetention,
+                this.createdAt,
+                this.updatedAt);
     }
 
     @java.lang.Override
@@ -225,6 +251,10 @@ public final class FileSummary {
         _FinalStage parentFileId(String parentFileId);
 
         _FinalStage parentFileId(Nullable<String> parentFileId);
+
+        _FinalStage dataRetention(Optional<DataRetentionState> dataRetention);
+
+        _FinalStage dataRetention(DataRetentionState dataRetention);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -239,6 +269,8 @@ public final class FileSummary {
         private OffsetDateTime createdAt;
 
         private OffsetDateTime updatedAt;
+
+        private Optional<DataRetentionState> dataRetention = Optional.empty();
 
         private Optional<String> parentFileId = Optional.empty();
 
@@ -256,6 +288,7 @@ public final class FileSummary {
             type(other.getType());
             parentFileId(other.getParentFileId());
             metadata(other.getMetadata());
+            dataRetention(other.getDataRetention());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
             return this;
@@ -307,6 +340,19 @@ public final class FileSummary {
         @JsonSetter("updatedAt")
         public _FinalStage updatedAt(@NotNull OffsetDateTime updatedAt) {
             this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
+            return this;
+        }
+
+        @java.lang.Override
+        public _FinalStage dataRetention(DataRetentionState dataRetention) {
+            this.dataRetention = Optional.ofNullable(dataRetention);
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter(value = "dataRetention", nulls = Nulls.SKIP)
+        public _FinalStage dataRetention(Optional<DataRetentionState> dataRetention) {
+            this.dataRetention = dataRetention;
             return this;
         }
 
@@ -390,7 +436,8 @@ public final class FileSummary {
 
         @java.lang.Override
         public FileSummary build() {
-            return new FileSummary(id, name, type, parentFileId, metadata, createdAt, updatedAt, additionalProperties);
+            return new FileSummary(
+                    id, name, type, parentFileId, metadata, dataRetention, createdAt, updatedAt, additionalProperties);
         }
     }
 }
